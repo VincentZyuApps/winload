@@ -17,6 +17,7 @@ The project ships two implementations:
 
 ## Version Index 🧭
 
+- [v0.2.3-rc.1](#v023-rc1---2026-10-22-) 🚀
 - [v0.2.3-beta.6](#v023-beta6---2026-08-28-) 🧪
 - [v0.2.3-beta.5](#v023-beta5---2026-08-28-) 🧪
 - [v0.2.3-beta.4](#v023-beta4---2026-08-27-) 🧪
@@ -43,6 +44,19 @@ The project ships two implementations:
 - [v0.1.1-beta.1](#v011-beta1---2026-02-10-) 🛠️
 - [v0.1.0](#v010---2026-02-09-) 🌱
 - [Initial Development](#initial-development---2026-02-08-to-2026-02-09-) 🧪
+
+## [v0.2.3-rc.1] - 2026-10-22 🚀
+
+### Release Focus 🎯
+
+- 🔖 Advances the Python package, Rust crate, Cargo lockfile, and Python version assertions from `0.2.3-beta.6` to `0.2.3-rc.1`.
+- 🚀 Promotes the `0.2.3` series to Release Candidate 1 (RC1) for end-to-end multi-platform build and package publishing verification.
+- 📏 Relaxes source-file line-count thresholds in `scripts/update_readme_tree.py` (warning at 666 lines, hard limit at 777 lines) to accommodate growing UI and CLI modules.
+
+### Testing and Tooling 🛠️
+
+- 🧪 Updates `test/readme/test_update_readme_tree.py` to assert against the relaxed 666/777 line limits.
+- 📚 Regenerates all six localized README source trees to guarantee documentation parity.
 
 ## [v0.2.3-beta.6] - 2026-08-28 🧪
 

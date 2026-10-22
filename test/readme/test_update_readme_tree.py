@@ -150,19 +150,19 @@ class ReadmeTreeTestCase(unittest.TestCase):
         code, _, stderr = self.invoke(dry_run=False)
         self.assertEqual(0, code, stderr)
 
-    def test_warns_over_400_lines_and_rejects_over_500_lines(self) -> None:
-        warning_source = "# Starts the Python application.\n" + "pass\n" * 400
+    def test_warns_over_666_lines_and_rejects_over_777_lines(self) -> None:
+        warning_source = "# Starts the Python application.\n" + "pass\n" * 666
         self.write_source("python/src/winload/main.py", warning_source)
         code, _, stderr = self.invoke(dry_run=False)
         self.assertEqual(0, code, stderr)
         self.assertIn("warning:", stderr)
-        self.assertIn("401 lines", stderr)
+        self.assertIn("667 lines", stderr)
 
-        invalid_source = "# Starts the Python application.\n" + "pass\n" * 500
+        invalid_source = "# Starts the Python application.\n" + "pass\n" * 777
         self.write_source("python/src/winload/main.py", invalid_source)
         code, _, stderr = self.invoke(dry_run=True)
         self.assertEqual(2, code)
-        self.assertIn("501 lines", stderr)
+        self.assertIn("778 lines", stderr)
         self.assertIn("hard limit", stderr)
 
     def test_rejects_missing_duplicate_reversed_and_non_final_markers(self) -> None:
