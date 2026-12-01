@@ -17,6 +17,7 @@ The project ships two implementations:
 
 ## Version Index 🧭
 
+- [v0.2.3](#v023---2026-12-01-) ✅
 - [v0.2.3-rc.1](#v023-rc1---2026-10-22-) 🚀
 - [v0.2.3-beta.6](#v023-beta6---2026-08-28-) 🧪
 - [v0.2.3-beta.5](#v023-beta5---2026-08-28-) 🧪
@@ -44,6 +45,15 @@ The project ships two implementations:
 - [v0.1.1-beta.1](#v011-beta1---2026-02-10-) 🛠️
 - [v0.1.0](#v010---2026-02-09-) 🌱
 - [Initial Development](#initial-development---2026-02-08-to-2026-02-09-) 🧪
+
+## [v0.2.3] - 2026-12-01 ✅
+
+### Release Focus 🎯
+
+- Promotes `v0.2.3-rc.1` to the stable release and aligns the Python package, Rust crate, and CLI version output at `0.2.3`.
+- Since `v0.1.12`, both editions have gained emoji-aware shortcut help and consistent `C`, PageUp, and PageDown controls; the Rust edition also offers configurable graph styles and axes with fixed elapsed-time ticks.
+- Stabilizes the sampling window, improves Windows Npcap thread cleanup, and validates Linux and Android Netlink responses with a bounded timeout.
+- Verifies installer downloads against SHA-256 checksums and fixes GitHub and Gitee installer links and Termux detection.
 
 ## [v0.2.3-rc.1] - 2026-10-22 🚀
 
