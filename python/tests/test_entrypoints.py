@@ -27,7 +27,7 @@ class EntrypointTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("winload 0.2.3-rc.1 (Python edition)", result.stdout)
+        self.assertIn("winload 0.2.3 (Python edition)", result.stdout)
 
 
 if __name__ == "__main__":
