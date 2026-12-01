@@ -17,13 +17,14 @@ CI/CD 流程完全由 **commit 資訊中的方括號標籤** 驅動。推送至 
 | `[build-publish]` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
 | `[publish-from-release]` | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
 | `[aur-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| `[npm-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
 | `[pypi-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
 | `[crates-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
 | `[run-benchmark]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 
 > **觸發格式：** 只有完整的方括號標籤（如 `[build-release]`）才會觸發 CI。裸關鍵字、圓括號關鍵字和相近標籤均不生效；組合任務請分別使用標籤，例如 `[build-publish] [pypi-publish]`。
 
-> **說明:** `[publish-from-release]` 從既有的 GitHub Release 發佈至 Scoop、Homebrew、AUR 和 npm，不會重新建置；`[aur-publish]` 則只補發 AUR。`[build-publish]` 會執行建置、Release、Scoop、Homebrew、AUR 和 npm 的完整流程。
+> **說明:** `[publish-from-release]` 從既有的 GitHub Release 發佈至 Scoop、Homebrew、AUR 和 npm，不會重新建置。`[aur-publish]` 只更新 AUR；`[npm-publish]` 只發佈至 npmjs 和 GitHub Packages。`[build-publish]` 會執行建置、Release、Scoop、Homebrew、AUR 和 npm 的完整流程。
 
 > **說明:** Pull Request 會讀取最新 head commit。只有 `[build-action]`、`[build-release]` 與 `[build-publish]` 會觸發建置和測試；PR 永遠不會建立 Release、發佈套件或運行基準測試。
 
@@ -68,6 +69,9 @@ git commit --allow-empty -m "ci: publish existing release [publish-from-release]
 
 # 僅從既有的最新 GitHub Release 發佈至 AUR（不重新建置）
 git commit --allow-empty -m "ci: update aur [aur-publish]"
+
+# 僅從目前版本對應的既有 Release 發佈至 npmjs 和 GitHub Packages
+git commit --allow-empty -m "ci: publish existing release [npm-publish]"
 
 # 僅發布至 crates.io（不建置，不發布 Release）
 git commit --allow-empty -m "release: v0.2.0 [crates-publish]"
@@ -267,6 +271,7 @@ flowchart TB
     C2 --"[aur-publish] / [publish-from-release]：使用既有 GitHub Release"--> A1
     A1 --> A2 --> A3
     R4 --> N1
+    C2 --"[npm-publish] / [publish-from-release]：使用既有 GitHub Release"--> N1
     N1 --> N2 --> N3 --> N4
     R4 --> SR1
     SR1 --> SR2 --> SR3
@@ -300,23 +305,57 @@ flowchart TB
 
 ## 📦 npm 發佈 (Rust)
 
-`[build-publish]` 和 `[publish-from-release]` 都會觸發將 Rust 預編譯二進位檔發佈至 npm，套件名為 [`@vincentzyuapps/winload`](https://www.npmjs.com/package/@vincentzyuapps/winload)：
+`[build-publish]`、`[publish-from-release]` 和 `[npm-publish]` 都會觸發將 Rust 預編譯二進位檔發佈至 npmjs 和 GitHub Packages：
 
 1. 從最新的 GitHub Release 下載 6 個平台的二進位檔案（Win/Linux/macOS × x64/ARM64）
 2. 發佈 6 個平台專屬套件，每個套件帶有 `os`/`cpu` 欄位（npm 自動選擇匹配的套件）
 3. 發佈主套件 `@vincentzyuapps/winload`，透過 `optionalDependencies` 引用各平台套件
 4. `alpha` 版本使用 npm 的 `alpha` dist-tag；`beta`、`rc` 和穩定版使用 `latest`
-5. 同步發佈至 [GitHub Packages](https://github.com/features/packages)（`npm.pkg.github.com`）
+5. 將非 scoped 相容入口 `winload-rust-bin` 發佈至 npmjs；僅將 scoped 套件同步至 [GitHub Packages](https://github.com/features/packages)（`npm.pkg.github.com`）
 
 > 採用 [esbuild](https://github.com/evanw/esbuild) / [Biome](https://github.com/biomejs/biome) 模式：每個平台一個獨立套件，`optionalDependencies` 確保只下載匹配當前平台的二進位檔。
 
-> 舊的非 scoped 套件名 `winload-rust-bin` 已棄用。改用 `@vincentzyuapps/winload` 是為了相容 GitHub Packages 規範。
+### 一次性設定：npm Trusted Publishing（OIDC）
 
-### 前置條件
+**此工作流程不再要求 `NPM_TOKEN`。** GitHub 託管的發佈工作使用 Node.js 24 和 `id-token: write` 接入 [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)。npm 優先使用 OIDC；無法取得 OIDC 發佈憑證時，才使用已設定的 `NPM_TOKEN` 備援。
 
-需在儲存庫的 **Settings → Secrets → Actions** 中設定 `NPM_TOKEN` 金鑰，值為細粒度 npm 權杖，對 `@vincentzyuapps/winload`、六個專屬平台套件和 `winload-rust-bin` 均有 `Read and write` 權限。
+1. 使用能管理這些套件且已啟用帳號層級 2FA 的 npmjs 帳號。若透過網頁設定，開啟各套件的 **Settings → Trusted Publisher**，選擇 **GitHub Actions**，並儲存相同的設定：
 
-> **注意：** GitHub Packages 發佈使用 `GITHUB_TOKEN`，由 GitHub Actions 自動提供，無需額外設定金鑰。
+   | npmjs 欄位 | 值 |
+   |------------|----|
+   | Organization or user | `VincentZyuApps`（GitHub 儲存庫擁有者，不是 npm scope 或帳號名稱） |
+   | Repository | `winload` |
+   | Workflow filename | `build.yml`（只填檔名，包含副檔名） |
+   | Environment | 留空；發佈工作未使用 GitHub Environment |
+   | Allowed actions | 啟用 **`npm publish`** 直接發佈；僅允許 staging 不夠。不需啟用 `npm dist-tag`。 |
+
+2. 分別設定這 **8 個 npmjs 套件**。也可使用支援 `npm trust` 的新版 npm 11，在沒有舊 `.npmrc` 干擾的目錄執行以下 PowerShell 指令碼，不必逐頁操作。請使用網頁登入並依提示完成 2FA；CI 備援權杖無法管理 Trusted Publisher。歷史上的六個非 scoped `winload-rust-bin-*` 平台套件不在此工作流程的發佈範圍內。
+
+   ```powershell
+   npm login --registry https://registry.npmjs.org --auth-type=web
+   $packages = @(
+       '@vincentzyuapps/winload',
+       '@vincentzyuapps/winload-win32-x64',
+       '@vincentzyuapps/winload-win32-arm64',
+       '@vincentzyuapps/winload-linux-x64',
+       '@vincentzyuapps/winload-linux-arm64',
+       '@vincentzyuapps/winload-darwin-x64',
+       '@vincentzyuapps/winload-darwin-arm64',
+       'winload-rust-bin'
+   )
+   foreach ($package in $packages) {
+       npm trust github $package --repo VincentZyuApps/winload --file build.yml --allow-publish --yes
+       if ($LASTEXITCODE -ne 0) { throw "npm trust failed: $package" }
+       Start-Sleep -Seconds 2
+   }
+   npm trust list '@vincentzyuapps/winload'
+   ```
+
+3. 新工作流程進入 `main` 後，推送含 `[npm-publish]` 的提交，從 `rust/Cargo.toml` 目前版本對應的既有 GitHub Release（例如 `v0.2.3`）補發。不重新建置或打 tag。不要重跑遷移前的舊執行：它仍使用舊工作流程快照。
+
+4. `NPM_TOKEN` 僅作為暫時備援。確認 OIDC 發佈成功後，可到 **Settings → Secrets and variables → Actions** 刪除它，實現無靜態權杖發佈。npm 計畫於 2027 年 1 月撤銷允許免 2FA 直接發佈的權杖。
+
+> **注意：** GitHub Packages 是獨立的套件登錄服務，仍使用內建的 `GITHUB_TOKEN`，不需設定 npmjs Trusted Publisher。
 
 ## 🐍 PyPI 發佈 (Python)
 
@@ -387,7 +426,6 @@ flowchart TB
 |------|----------|------|
 | `SCOOP_BUCKET_TOKEN` | GitHub PAT（需 `repo` 權限） | 推送至 Scoop bucket |
 | `AUR_SSH_KEY` | AUR 使用者 SSH 私密金鑰 | 推送至 AUR |
-| `NPM_TOKEN` | 細粒度 npm 權杖（8 個 npmjs 套件均為 `Read and write`） | 發佈至 npm |
 | `PYPI_TOKEN` | PyPI API Token（Scope: "Entire account"） | 推送至 PyPI |
 | `CARGO_REGISTRY_TOKEN` | crates.io API Token | 發佈至 crates.io |
 | `GITEE_PRIVATE_KEY` | Gitee SSH 私密金鑰 | 鏡像程式碼至 Gitee |

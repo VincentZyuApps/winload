@@ -126,6 +126,11 @@ jobs:
           if has_trigger "aur-publish"; then
             PUBLISH_AUR=true
           fi
+
+          # "[npm-publish]" = 从已有 Release 仅发布 npmjs 和 GitHub Packages
+          if has_trigger "npm-publish"; then
+            PUBLISH_NPM=true
+          fi
           
           # "[pypi-publish]" = 发布到 PyPI
           if has_trigger "pypi-publish"; then
@@ -1377,7 +1382,6 @@ jobs:
     if: always() && needs.check.outputs.should_publish_npm == 'true' && (needs.release.result == 'success' || needs.release.result == 'skipped')
     permissions:
       id-token: write
-      packages: write
       contents: read
     runs-on: ubuntu-latest
     steps:
@@ -1385,24 +1389,11 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '20'
+          node-version: '24'
           registry-url: 'https://registry.npmjs.org'
-
-      - name: Verify npm publishing credentials
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if ! NPM_USER="$(npm whoami --registry https://registry.npmjs.org)"; then
-            echo "::error::NPM_TOKEN could not authenticate with npmjs. Use a granular token for vincentzyu with Read and write access to all eight winload packages."
-            exit 1
-          fi
-          if [ "$NPM_USER" != "vincentzyu" ]; then
-            echo "::error::NPM_TOKEN authenticated as ${NPM_USER}, expected vincentzyu."
-            exit 1
-          fi
-          echo "✅ npm authentication verified for ${NPM_USER}."
+          package-manager-cache: false
 
       - name: Download binaries from release
         env:
@@ -1432,6 +1423,7 @@ jobs:
 
       - name: Publish platform packages
         env:
+          # npm tries OIDC first; this optional token is only a fallback.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           VERSION="${{ needs.check.outputs.version }}"
@@ -1444,8 +1436,6 @@ jobs:
 
           publish_with_retry() {
             local package_name="$1"
-            local registry="$2"
-            shift 2
             local max_attempts=4
             local delay=5
             local attempt
@@ -1453,18 +1443,18 @@ jobs:
 
             for attempt in $(seq 1 "$max_attempts"); do
               echo "🔁 Publishing ${package_name}: attempt ${attempt}/${max_attempts}"
-              if publish_output="$(npm publish "$@" 2>&1)"; then
+              if publish_output="$(npm publish --registry https://registry.npmjs.org --access public --tag "${NPM_TAG}" 2>&1)"; then
                 printf '%s\n' "$publish_output"
                 return 0
               fi
               printf '%s\n' "$publish_output" >&2
               if [[ "$publish_output" =~ E(401|403|404) ]]; then
-                echo "::error::${package_name}: npm authentication or permission failure. Ensure NPM_TOKEN is a granular token with Read and write access to this package."
+                echo "::error::${package_name}: npm publish denied. Check its Trusted Publisher (${GITHUB_REPOSITORY}, build.yml, no environment, npm publish allowed) and any configured NPM_TOKEN fallback."
                 return 1
               fi
 
               # A connection may drop after npm accepts the immutable version.
-              if npm view "${package_name}@${NPM_VERSION}" version --registry "$registry" > /dev/null 2>&1; then
+              if npm view "${package_name}@${NPM_VERSION}" version --registry https://registry.npmjs.org > /dev/null 2>&1; then
                 echo "${package_name}@${NPM_VERSION} is available after the failed request; treating it as published."
                 return 0
               fi
@@ -1520,7 +1510,7 @@ jobs:
             if npm view "${PKG_NAME}@${NPM_VERSION}" version --registry https://registry.npmjs.org > /dev/null 2>&1; then
               echo "${PKG_NAME}@${NPM_VERSION} already exists; skipping"
             else
-              publish_with_retry "$PKG_NAME" "https://registry.npmjs.org" --provenance --access public --tag "${NPM_TAG}"
+              publish_with_retry "$PKG_NAME"
             fi
             cd "$GITHUB_WORKSPACE"
           done
@@ -1559,15 +1549,20 @@ jobs:
             local attempt
             local publish_output
 
+            if npm view "${package_name}@${NPM_VERSION}" version --registry https://registry.npmjs.org > /dev/null 2>&1; then
+              echo "${package_name}@${NPM_VERSION} already exists; skipping"
+              return 0
+            fi
+
             for attempt in $(seq 1 "$max_attempts"); do
               echo "🔁 Publishing ${package_name}: attempt ${attempt}/${max_attempts}"
-              if publish_output="$(npm publish --provenance --access public --tag "${NPM_TAG}" 2>&1)"; then
+              if publish_output="$(npm publish --registry https://registry.npmjs.org --access public --tag "${NPM_TAG}" 2>&1)"; then
                 printf '%s\n' "$publish_output"
                 return 0
               fi
               printf '%s\n' "$publish_output" >&2
               if [[ "$publish_output" =~ E(401|403|404) ]]; then
-                echo "::error::${package_name}: npm authentication or permission failure. Ensure NPM_TOKEN is a granular token with Read and write access to this package."
+                echo "::error::${package_name}: npm publish denied. Check its Trusted Publisher (${GITHUB_REPOSITORY}, build.yml, no environment, npm publish allowed) and any configured NPM_TOKEN fallback."
                 return 1
               fi
               if npm view "${package_name}@${NPM_VERSION}" version --registry https://registry.npmjs.org > /dev/null 2>&1; then
@@ -1611,12 +1606,15 @@ jobs:
         with:
           name: npm-packages
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '20'
+          node-version: '24'
           registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
 
       - name: Publish winload-rust-bin (unscoped) to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           VERSION="${{ needs.check.outputs.version }}"
           NPM_VERSION="${VERSION#v}"
@@ -1639,15 +1637,20 @@ jobs:
             local attempt
             local publish_output
 
+            if npm view "${package_name}@${NPM_VERSION}" version --registry https://registry.npmjs.org > /dev/null 2>&1; then
+              echo "${package_name}@${NPM_VERSION} already exists; skipping"
+              return 0
+            fi
+
             for attempt in $(seq 1 "$max_attempts"); do
               echo "🔁 Publishing ${package_name}: attempt ${attempt}/${max_attempts}"
-              if publish_output="$(npm publish --provenance --access public --tag "${NPM_TAG}" 2>&1)"; then
+              if publish_output="$(npm publish --registry https://registry.npmjs.org --access public --tag "${NPM_TAG}" 2>&1)"; then
                 printf '%s\n' "$publish_output"
                 return 0
               fi
               printf '%s\n' "$publish_output" >&2
               if [[ "$publish_output" =~ E(401|403|404) ]]; then
-                echo "::error::${package_name}: npm authentication or permission failure. Ensure NPM_TOKEN is a granular token with Read and write access to this package."
+                echo "::error::${package_name}: npm publish denied. Check its Trusted Publisher (${GITHUB_REPOSITORY}, build.yml, no environment, npm publish allowed) and any configured NPM_TOKEN fallback."
                 return 1
               fi
               if npm view "${package_name}@${NPM_VERSION}" version --registry https://registry.npmjs.org > /dev/null 2>&1; then
@@ -1665,8 +1668,6 @@ jobs:
             return 1
           }
           publish_with_retry
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   # ── 同步发布到 GitHub Packages (npm.pkg.github.com) ────────
   publish-npm-github-packages:

@@ -17,13 +17,14 @@ The CI/CD pipeline is driven entirely by **bracketed commit tags**. Push to `mai
 | `[build-publish]` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
 | `[publish-from-release]` | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
 | `[aur-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| `[npm-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
 | `[pypi-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
 | `[crates-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
 | `[run-benchmark]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 
 > **Trigger format:** Only complete bracketed tags such as `[build-release]` trigger CI. Bare keywords, parenthesized keywords, and lookalike tags do not trigger it; combine tasks as separate tags, for example `[build-publish] [pypi-publish]`.
 
-> **Note:** `[publish-from-release]` publishes to Scoop, Homebrew, AUR, and npm from an existing GitHub Release without rebuilding, while `[aur-publish]` only republishes AUR. `[build-publish]` runs the full build, Release, Scoop, Homebrew, AUR, and npm pipeline.
+> **Note:** `[publish-from-release]` publishes to Scoop, Homebrew, AUR, and npm from an existing GitHub Release without rebuilding. `[aur-publish]` only updates AUR; `[npm-publish]` only publishes to npmjs and GitHub Packages. `[build-publish]` runs the full build, Release, Scoop, Homebrew, AUR, and npm pipeline.
 
 > **Note:** Pull Requests read their latest head commit. Only `[build-action]`, `[build-release]`, and `[build-publish]` trigger the build and Tests; PRs never release, publish, or run benchmarks.
 
@@ -68,6 +69,9 @@ git commit --allow-empty -m "ci: publish existing release [publish-from-release]
 
 # Publish to AUR only from the latest existing GitHub Release (no rebuild)
 git commit --allow-empty -m "ci: update aur [aur-publish]"
+
+# Publish to npmjs and GitHub Packages only from the existing release for the current version
+git commit --allow-empty -m "ci: publish existing release [npm-publish]"
 
 # Publish to crates.io only (no build, no release)
 git commit --allow-empty -m "release: v0.2.0 [crates-publish]"
@@ -267,6 +271,7 @@ flowchart TB
     C2 --"[aur-publish] / [publish-from-release]: existing GitHub Release"--> A1
     A1 --> A2 --> A3
     R4 --> N1
+    C2 --"[npm-publish] / [publish-from-release]: existing GitHub Release"--> N1
     N1 --> N2 --> N3 --> N4
     R4 --> SR1
     SR1 --> SR2 --> SR3
@@ -300,23 +305,57 @@ A repository secret `AUR_SSH_KEY` must be set in **Settings → Secrets → Acti
 
 ## 📦 npm Publish (Rust)
 
-Both `[build-publish]` and `[publish-from-release]` trigger publishing to npm as [`@vincentzyuapps/winload`](https://www.npmjs.com/package/@vincentzyuapps/winload):
+`[build-publish]`, `[publish-from-release]`, and `[npm-publish]` trigger the Rust binary distribution to npmjs and GitHub Packages:
 
 1. Downloads 6 platform binaries (Win/Linux/macOS × x64/ARM64) from the latest GitHub Release
 2. Publishes 6 platform-specific packages with `os`/`cpu` fields (npm auto-selects the matching one)
 3. Publishes the main `@vincentzyuapps/winload` package with `optionalDependencies`
 4. `alpha` versions use the npm `alpha` dist-tag; `beta`, `rc`, and stable versions use `latest`
-5. Syncs all packages to [GitHub Packages](https://github.com/features/packages) (`npm.pkg.github.com`)
+5. Publishes the unscoped `winload-rust-bin` compatibility entry to npmjs; mirrors only the scoped packages to [GitHub Packages](https://github.com/features/packages) (`npm.pkg.github.com`)
 
 > Uses the [esbuild](https://github.com/evanw/esbuild) / [Biome](https://github.com/biomejs/biome) pattern: each platform has its own scoped package, `optionalDependencies` ensures only the matching binary is downloaded.
 
-> The old unscoped package `winload-rust-bin` has been deprecated. The scoped name `@vincentzyuapps/winload` is required for GitHub Packages compatibility.
+### One-time setup: npm Trusted Publishing (OIDC)
 
-### Prerequisite
+**`NPM_TOKEN` is no longer required.** GitHub-hosted jobs use Node.js 24 and `id-token: write` for [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/). npm tries OIDC first and only uses `NPM_TOKEN`, if set, when it cannot obtain an OIDC publish credential.
 
-A repository secret `NPM_TOKEN` must be set in **Settings → Secrets → Actions**, containing a granular npm token with `Read and write` access to `@vincentzyuapps/winload`, its six platform packages, and `winload-rust-bin`.
+1. Use an npmjs account that can manage these packages and has account-level 2FA enabled. For web setup, open each package's **Settings → Trusted Publisher**, select **GitHub Actions**, and save the same settings for each package:
 
-> **Note:** GitHub Packages publishing uses `GITHUB_TOKEN` which is automatically provided by GitHub Actions — no additional secret is needed.
+   | npmjs field | Value |
+   |-------------|-------|
+   | Organization or user | `VincentZyuApps` (GitHub owner, not the npm scope or npm account) |
+   | Repository | `winload` |
+   | Workflow filename | `build.yml` (filename only, including the extension) |
+   | Environment | Leave blank; the publishing jobs do not use a GitHub environment |
+   | Allowed actions | Enable **`npm publish`** for direct publishing; staging alone is not enough. `npm dist-tag` is not required. |
+
+2. Configure these **eight npmjs packages**. Instead of opening each Settings page, use an up-to-date npm 11 CLI with `npm trust` and run this PowerShell script outside any directory with a stale `.npmrc`. Use a web login and complete any 2FA prompts; the CI fallback token cannot manage trusted publishers. The six historical unscoped `winload-rust-bin-*` platform packages are not published by this workflow.
+
+   ```powershell
+   npm login --registry https://registry.npmjs.org --auth-type=web
+   $packages = @(
+       '@vincentzyuapps/winload',
+       '@vincentzyuapps/winload-win32-x64',
+       '@vincentzyuapps/winload-win32-arm64',
+       '@vincentzyuapps/winload-linux-x64',
+       '@vincentzyuapps/winload-linux-arm64',
+       '@vincentzyuapps/winload-darwin-x64',
+       '@vincentzyuapps/winload-darwin-arm64',
+       'winload-rust-bin'
+   )
+   foreach ($package in $packages) {
+       npm trust github $package --repo VincentZyuApps/winload --file build.yml --allow-publish --yes
+       if ($LASTEXITCODE -ne 0) { throw "npm trust failed: $package" }
+       Start-Sleep -Seconds 2
+   }
+   npm trust list '@vincentzyuapps/winload'
+   ```
+
+3. Once this workflow is on `main`, push a commit containing `[npm-publish]` to backfill the existing GitHub Release matching the version in `rust/Cargo.toml` (for example, `v0.2.3`). No build or new tag is needed. Do not rerun a pre-migration workflow run: it still uses the old workflow snapshot.
+
+4. Treat `NPM_TOKEN` as a temporary fallback. After confirming that OIDC works, delete it under **Settings → Secrets and variables → Actions** for token-free publishing. npm plans to revoke tokens that permit direct publishing without 2FA in January 2027.
+
+> **Note:** GitHub Packages is a separate registry and still uses the built-in `GITHUB_TOKEN`; no npmjs Trusted Publisher setup is needed there.
 
 ## 🐍 PyPI Publish (Python)
 
@@ -387,7 +426,6 @@ The version is automatically extracted from `rust/Cargo.toml` (Rust) or `python/
 |--------|--------------|---------|
 | `SCOOP_BUCKET_TOKEN` | GitHub PAT with `repo` scope | Push to Scoop bucket |
 | `AUR_SSH_KEY` | AUR user SSH private key | Push to AUR |
-| `NPM_TOKEN` | Granular npm token (`Read and write` for 8 npmjs packages) | Publish to npm |
 | `PYPI_TOKEN` | PyPI API token (Scope: "Entire account") | Push to PyPI |
 | `CARGO_REGISTRY_TOKEN` | crates.io API token | Publish to crates.io |
 | `GITEE_PRIVATE_KEY` | SSH private key for Gitee | Mirror code to Gitee |
