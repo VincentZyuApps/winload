@@ -31,7 +31,7 @@ class IconTests(unittest.TestCase):
         text = next(item for item in writes if item[1] == " Curr")
         self.assertFalse(icon[2] & curses.A_BOLD)
         self.assertTrue(text[2] & curses.A_BOLD)
-        self.assertEqual(text[0], 1)
+        self.assertEqual(text[0], 2)
 
     def test_f3_statistics_emoji_and_narrow_wrap(self):
         class FakeUI(PanelMixin, DebugMixin):

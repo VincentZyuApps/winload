@@ -54,7 +54,7 @@ pub(super) fn styled_icons(text: &str, style: Style) -> Line<'static> {
     Line::from(spans)
 }
 
-pub fn draw(frame: &mut Frame, app: &App) {
+pub fn draw(frame: &mut Frame, app: &mut App) {
     let area = frame.area();
     if area.height < 10 || area.width < 40 {
         draw_too_small(frame, area, app);

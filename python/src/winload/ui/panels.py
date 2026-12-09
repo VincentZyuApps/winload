@@ -177,7 +177,7 @@ class PanelMixin:
         w = 0
         for ch in s:
             cp = ord(ch)
-            if (0x1100 <= cp <= 0x115F or 0x2E80 <= cp <= 0x9FFF
+            if (cp == 0x26A1 or 0x1100 <= cp <= 0x115F or 0x2E80 <= cp <= 0x9FFF
                     or 0xAC00 <= cp <= 0xD7AF or 0xF900 <= cp <= 0xFAFF
                     or 0xFE30 <= cp <= 0xFE4F or 0xFF01 <= cp <= 0xFF60
                     or 0xFFE0 <= cp <= 0xFFE6 or 0x20000 <= cp <= 0x2FA1F

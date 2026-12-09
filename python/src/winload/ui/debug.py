@@ -128,7 +128,7 @@ class DebugMixin:
         row = kv(row, t("debug_out_color"), fmt_color(self.out_color_rgb, "gold"))
 
         # Help bar (bottom)
-        help_text = "j/k Scroll | " + (t("f3_help_bar_emoji") if self.emoji else t("f3_help_bar"))
+        help_text = t("debug_scroll") + " | " + (t("f3_help_bar_emoji") if self.emoji else t("f3_help_bar"))
         help_attr = self._color(self._get_bar_attr(self.COLOR_HELP))
         if self.bar_style == "fill":
             help_text = help_text.ljust(max_x - 1)

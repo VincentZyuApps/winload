@@ -78,6 +78,7 @@ pub(super) fn t(key: &str) -> &'static str {
         "loopback_warning" => " ⚠ Loopback: use --npcap (npcap.com)",
         // -- F3 debug overlay --
         "debug_section_params" => "═══ Parameters ═══",
+        "debug_scroll" => "j/k Scroll",
         "debug_section_yaxis" => "═══ Y-axis Scaling ═══",
         "debug_section_device" => "═══ Device ═══",
         "debug_section_colors" => "═══ Colors ═══",

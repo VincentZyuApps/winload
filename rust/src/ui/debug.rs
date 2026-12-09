@@ -13,7 +13,7 @@ use crate::app::App;
 use crate::i18n::{language_name, t};
 use crate::stats;
 
-pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
+pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
     let title = color(
         Style::default()
             .fg(Color::Cyan)
@@ -100,6 +100,8 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
         .constraints([Constraint::Min(1), Constraint::Length(1)])
         .split(area);
     let max_scroll = lines.len().saturating_sub(chunks[0].height as usize) as u16;
+    app.debug_max_scroll = max_scroll;
+    app.debug_scroll = app.debug_scroll.min(max_scroll);
     frame.render_widget(Paragraph::new(lines).scroll((app.debug_scroll.min(max_scroll), 0)), chunks[0]);
     let help = if app.emoji {
         t("f3_help_bar_emoji")
@@ -107,7 +109,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
         t("f3_help_bar")
     };
     frame.render_widget(
-        Paragraph::new(pad(&format!("j/k Scroll | {help}"), chunks[1].width as usize)),
+        Paragraph::new(pad(&format!("{} | {help}", t("debug_scroll")), chunks[1].width as usize)),
         chunks[1],
     );
 }

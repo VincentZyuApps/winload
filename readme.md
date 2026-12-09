@@ -361,9 +361,9 @@ python/
 │   └── winload/
 │       ├── i18n/
 │       │   ├── __init__.py // 32 lines | Selects the active language and exposes stable translation helpers.
-│       │   ├── en_us.py // 154 lines | Stores the English localization catalog.
-│       │   ├── zh_cn.py // 154 lines | Stores the Simplified Chinese localization catalog.
-│       │   └── zh_tw.py // 154 lines | Stores the Traditional Chinese localization catalog.
+│       │   ├── en_us.py // 155 lines | Stores the English localization catalog.
+│       │   ├── zh_cn.py // 155 lines | Stores the Simplified Chinese localization catalog.
+│       │   └── zh_tw.py // 155 lines | Stores the Traditional Chinese localization catalog.
 │       ├── ui/
 │       │   ├── __init__.py // 271 lines | Coordinates curses layout, colors, application state, and public UI access.
 │       │   ├── debug.py // 137 lines | Draws the interactive F3 diagnostics overlay.
@@ -386,15 +386,15 @@ python/
 rust/
 ├── src/
 │   ├── i18n/
-│   │   ├── en_us.rs // 130 lines | Provides the complete English localization catalog.
+│   │   ├── en_us.rs // 131 lines | Provides the complete English localization catalog.
 │   │   ├── mod.rs // 54 lines | 🌐 Provides localized UI, help, and debug strings for supported languages.
-│   │   ├── zh_cn.rs // 130 lines | Provides the complete Simplified Chinese localization catalog.
-│   │   └── zh_tw.rs // 130 lines | Provides the complete Traditional Chinese localization catalog.
+│   │   ├── zh_cn.rs // 131 lines | Provides the complete Simplified Chinese localization catalog.
+│   │   └── zh_tw.rs // 131 lines | Provides the complete Traditional Chinese localization catalog.
 │   ├── ui/
-│   │   ├── debug.rs // 121 lines | Draws the F3 runtime diagnostics overlay.
+│   │   ├── debug.rs // 123 lines | Draws the F3 runtime diagnostics overlay.
 │   │   ├── mod.rs // 293 lines | Coordinates the ratatui layout, header, help bar, panels, and debug overlay.
 │   │   └── panels.rs // 489 lines | Draws traffic histories in classic, line, scatter, and bar styles with optional axes.
-│   ├── app.rs // 194 lines | Owns mutable application state, traffic collection, and device navigation.
+│   ├── app.rs // 196 lines | Owns mutable application state, traffic collection, and device navigation.
 │   ├── cli.rs // 434 lines | Parses localized command-line arguments and produces a validated RunConfig.
 │   ├── collector.rs // 238 lines | 📡 Collects network interface counters and prepares traffic snapshots for the TUI.
 │   ├── config.rs // 194 lines | Defines validated, strongly typed runtime configuration shared by the Rust modules.

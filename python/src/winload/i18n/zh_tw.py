@@ -106,6 +106,7 @@ STRINGS = {
     "error_no_curses": "錯誤：請先安裝 windows-curses",
     # ── F3 debug overlay section titles ──
     "debug_section_params": "═══ 參數 ═══",
+    "debug_scroll": "j/k 捲動",
     "debug_section_yaxis": "═══ Y 軸縮放 ═══",
     "debug_section_device": "═══ 裝置 ═══",
     "debug_section_colors": "═══ 顏色 ═══",

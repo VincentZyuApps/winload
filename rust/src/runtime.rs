@@ -18,7 +18,7 @@ pub fn run(terminal: &mut ratatui::DefaultTerminal, config: RunConfig) -> io::Re
     app.update();
 
     loop {
-        terminal.draw(|frame| ui::draw(frame, &app))?;
+        terminal.draw(|frame| ui::draw(frame, &mut app))?;
         let timeout = tick_rate
             .checked_sub(last_tick.elapsed())
             .unwrap_or_default();
