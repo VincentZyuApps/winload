@@ -20,7 +20,7 @@ class DebugMixin:
 
         row = 0
         # Reserve the last row for the help bar and clamp to the content height.
-        content_rows = 29 + (2 if self.max_mode == "smart" else 0)
+        content_rows = 33 + (2 if self.max_mode == "smart" else 0)
         self.app.debug_scroll = min(self.app.debug_scroll, max(0, content_rows - (max_y - 1)))
         offset = self.app.debug_scroll
 
