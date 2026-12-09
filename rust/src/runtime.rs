@@ -18,7 +18,7 @@ pub fn run(terminal: &mut ratatui::DefaultTerminal, config: RunConfig) -> io::Re
     app.update();
 
     loop {
-        terminal.draw(|frame| ui::draw(frame, &app))?;
+        terminal.draw(|frame| ui::draw(frame, &mut app))?;
         let timeout = tick_rate
             .checked_sub(last_tick.elapsed())
             .unwrap_or_default();
@@ -61,6 +61,8 @@ fn start_loopback(app: &mut App) -> io::Result<()> {
 
 fn handle_key(app: &mut App, code: KeyCode, modifiers: KeyModifiers) -> bool {
     match code {
+        KeyCode::Char('j') if app.show_debug => { app.debug_scroll = app.debug_scroll.saturating_add(1); false }
+        KeyCode::Char('k') if app.show_debug => { app.debug_scroll = app.debug_scroll.saturating_sub(1); false }
         KeyCode::Char('q') | KeyCode::Char('Q') | KeyCode::Esc => true,
         KeyCode::Char('c') if modifiers.contains(KeyModifiers::CONTROL) => true,
         KeyCode::Char('=') => {
@@ -85,6 +87,7 @@ fn handle_key(app: &mut App, code: KeyCode, modifiers: KeyModifiers) -> bool {
         }
         KeyCode::F(3) => {
             app.show_debug = !app.show_debug;
+            app.debug_scroll = 0;
             false
         }
         KeyCode::Right | KeyCode::Down | KeyCode::Tab | KeyCode::Enter | KeyCode::PageDown => {

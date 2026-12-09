@@ -36,7 +36,25 @@ pub(super) fn pad(value: &str, width: usize) -> String {
     )
 }
 
-pub fn draw(frame: &mut Frame, app: &App) {
+// Split only known application-provided icons; user titles are never passed here.
+pub(super) fn styled_icons(text: &str, style: Style) -> Line<'static> {
+    const ICONS: &[&str] = &["⬇️", "📥", "⬆️", "📤", "⚡", "📊", "📏", "🚀", "📦", "🖧", "📡", "😭", "📌", "⬅️", "➡️", "🔧", "🚪", "💡", "🔗", "📈", "⏱️"];
+    let mut spans = Vec::new();
+    let mut rest = text;
+    while !rest.is_empty() {
+        if let Some(icon) = ICONS.iter().find(|icon| rest.starts_with(**icon)) {
+            spans.push(Span::styled((*icon).to_string(), style.remove_modifier(Modifier::BOLD)));
+            rest = &rest[icon.len()..];
+        } else {
+            let ch = rest.chars().next().unwrap();
+            spans.push(Span::styled(ch.to_string(), style));
+            rest = &rest[ch.len_utf8()..];
+        }
+    }
+    Line::from(spans)
+}
+
+pub fn draw(frame: &mut Frame, app: &mut App) {
     let area = frame.area();
     if area.height < 10 || area.width < 40 {
         draw_too_small(frame, area, app);
@@ -148,14 +166,18 @@ fn draw_header(frame: &mut Frame, area: Rect, app: &App, warning: bool, info: bo
             style,
         )));
     }
-    lines.push(Line::from(Span::styled(
+    let device_line = if app.emoji {
+        let mut spans = styled_icons(label, style).spans;
+        let suffix = &device[label.len()..];
+        spans.push(Span::styled(suffix.to_string(), style));
         if app.bar_style == BarStyle::Fill {
-            pad(&device, width)
-        } else {
-            device
-        },
-        style,
-    )));
+            spans.push(Span::styled(" ".repeat(width.saturating_sub(display_width(&device))), style));
+        }
+        Line::from(spans)
+    } else {
+        Line::from(Span::styled(if app.bar_style == BarStyle::Fill { pad(&device, width) } else { device }, style))
+    };
+    lines.push(device_line);
     if warning {
         lines.push(Line::from(Span::styled(
             t("loopback_warning"),
@@ -192,10 +214,10 @@ fn draw_help(frame: &mut Frame, area: Rect, app: &App) {
         text
     };
     frame.render_widget(
-        Paragraph::new(Line::from(Span::styled(
-            text,
+        Paragraph::new(styled_icons(
+            &text,
             bar_style(app.bar_style, Color::White, app.no_color),
-        ))),
+        )),
         area,
     );
 }
@@ -219,7 +241,17 @@ fn graph_shortcut_help(emoji: bool) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::graph_shortcut_help;
+    use super::{graph_shortcut_help, styled_icons};
+    use ratatui::style::{Color, Modifier, Style};
+
+    #[test]
+    fn icons_do_not_inherit_bold_but_text_does() {
+        let style = Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD);
+        let line = styled_icons("⚡ Curr", style);
+        assert_eq!(line.spans[0].content, "⚡");
+        assert!(!line.spans[0].style.add_modifier.contains(Modifier::BOLD));
+        assert!(line.spans.last().unwrap().style.add_modifier.contains(Modifier::BOLD));
+    }
 
     #[test]
     fn graph_shortcut_icons_follow_emoji_mode() {
@@ -249,13 +281,13 @@ fn draw_too_small(frame: &mut Frame, area: Rect, app: &App) {
         1,
     );
     frame.render_widget(
-        Paragraph::new(Line::from(Span::styled(
+        Paragraph::new(styled_icons(
             message,
             color(
                 Style::default().fg(Color::Red).add_modifier(Modifier::BOLD),
                 app.no_color,
             ),
-        ))),
+        )),
         rect,
     );
 }

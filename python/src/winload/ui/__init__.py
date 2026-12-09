@@ -172,7 +172,12 @@ class UI(PanelMixin, DebugMixin):
             )
         if self.bar_style == "fill":
             device_header = device_header.ljust(max_x - 1)
-        self._safe_addstr(row, 0, device_header, header_attr)
+        if self.emoji:
+            prefix = t("device_emoji")
+            self._add_styled_icons(row, 0, prefix, header_attr)
+            self._safe_addstr(row, self._str_display_width(prefix), device_header[len(prefix):], header_attr)
+        else:
+            self._safe_addstr(row, 0, device_header, header_attr)
         row += 1
 
         # ── Loopback 警告（仅 Windows）──

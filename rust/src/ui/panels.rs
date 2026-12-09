@@ -11,7 +11,7 @@ use ratatui::{
     Frame,
 };
 
-use super::{color, display_width, pad};
+use super::{color, display_width, pad, styled_icons};
 use crate::app::App;
 use crate::config::{BarStyle, GraphStyle, MaxMode, YAxis};
 use crate::graph;
@@ -114,8 +114,8 @@ fn draw_panel(
         app.no_color,
     );
     frame.render_widget(
-        Paragraph::new(Span::styled(
-            if app.bar_style == BarStyle::Fill {
+        Paragraph::new(styled_icons(
+            &if app.bar_style == BarStyle::Fill {
                 pad(&text, area.width as usize)
             } else {
                 text
@@ -380,8 +380,8 @@ fn draw_stats(frame: &mut Frame, area: Rect, value: &TrafficStats, app: &App) {
         .zip(values)
         .map(|(label, value)| {
             Line::from(vec![
-                Span::styled(
-                    format!(
+                styled_icons(
+                    &format!(
                         "{}{}: ",
                         " ".repeat(width.saturating_sub(display_width(label))),
                         label
@@ -392,12 +392,13 @@ fn draw_stats(frame: &mut Frame, area: Rect, value: &TrafficStats, app: &App) {
                             .add_modifier(Modifier::BOLD),
                         app.no_color,
                     ),
-                ),
+                ).spans,
+                vec![
                 Span::styled(
                     value,
                     color(Style::default().fg(Color::White), app.no_color),
-                ),
-            ])
+                )],
+            ].concat())
         })
         .collect();
     let target = if area.height >= lines.len() as u16 {

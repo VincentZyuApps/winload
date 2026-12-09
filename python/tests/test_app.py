@@ -46,6 +46,19 @@ class AppTests(unittest.TestCase):
         self.assertTrue(app.hide_separator)
         self.assertFalse(app.handle_action(Action.QUIT))
 
+    def test_debug_scroll_and_reset(self):
+        app = App(FakeCollector(), RunConfig())
+        app.handle_action(Action.DEBUG_DOWN)
+        self.assertEqual(app.debug_scroll, 0)
+        app.handle_action(Action.TOGGLE_DEBUG)
+        app.handle_action(Action.DEBUG_DOWN)
+        self.assertEqual(app.debug_scroll, 1)
+        app.handle_action(Action.DEBUG_UP)
+        self.assertEqual(app.debug_scroll, 0)
+        app.handle_action(Action.DEBUG_DOWN)
+        app.handle_action(Action.TOGGLE_DEBUG)
+        self.assertEqual(app.debug_scroll, 0)
+
     def test_update_feeds_each_device_engine(self):
         app = App(FakeCollector(), RunConfig())
         app.update()

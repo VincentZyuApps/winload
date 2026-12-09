@@ -78,6 +78,7 @@ pub(super) fn t(key: &str) -> &'static str {
         "loopback_warning" => " ⚠ 回环设备：请使用 --npcap (npcap.com)",
         // -- F3 debug overlay --
         "debug_section_params" => "═══ 参数 ═══",
+        "debug_scroll" => "j/k 滚动",
         "debug_section_yaxis" => "═══ Y 轴缩放 ═══",
         "debug_section_device" => "═══ 设备 ═══",
         "debug_section_colors" => "═══ 颜色 ═══",
