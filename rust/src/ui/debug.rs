@@ -8,7 +8,7 @@ use ratatui::{
     Frame,
 };
 
-use super::{color, pad};
+use super::{color, pad, styled_icons};
 use crate::app::App;
 use crate::i18n::{language_name, t};
 use crate::stats;
@@ -25,6 +25,23 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
         Line::from(Span::styled(t("f3_title"), title)),
         Line::from(""),
     ];
+    if let Some(view) = app.current_view() {
+        let incoming = &view.engine.incoming;
+        let outgoing = &view.engine.outgoing;
+        let rows = [
+            ("stat_curr", "⚡", stats::format_speed_unit(incoming.current, app.unit), stats::format_speed_unit(outgoing.current, app.unit)),
+            ("stat_avg", "📊", stats::format_speed_unit(incoming.average, app.unit), stats::format_speed_unit(outgoing.average, app.unit)),
+            ("stat_min", "📏", stats::format_speed_unit(if incoming.minimum.is_finite() { incoming.minimum } else { 0.0 }, app.unit), stats::format_speed_unit(if outgoing.minimum.is_finite() { outgoing.minimum } else { 0.0 }, app.unit)),
+            ("stat_max", "🚀", stats::format_speed_unit(incoming.maximum, app.unit), stats::format_speed_unit(outgoing.maximum, app.unit)),
+            ("stat_ttl", "📦", stats::format_bytes(incoming.total), stats::format_bytes(outgoing.total)),
+        ];
+        lines.push(Line::from(format!("  {}", view.info.name)));
+        for (key, icon, incoming, outgoing) in rows {
+            let icon = if app.emoji { format!("{icon} ") } else { String::new() };
+            lines.push(styled_icons(&format!("  {icon}{}: ↓ {incoming} | ↑ {outgoing}", t(key)), label));
+        }
+        lines.push(Line::from(""));
+    }
     let mut row = |name: &str, value: String| {
         lines.push(Line::from(vec![
             Span::styled(format!("  {:<16}", name), label),
@@ -71,27 +88,20 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
                 app.views.len()
             ),
         );
-        row(
-            t("debug_in_curr"),
-            stats::format_speed_unit(view.engine.incoming.current, app.unit),
-        );
-        row(
-            t("debug_out_curr"),
-            stats::format_speed_unit(view.engine.outgoing.current, app.unit),
-        );
     }
     let chunks = Layout::default()
         .direction(Direction::Vertical)
         .constraints([Constraint::Min(1), Constraint::Length(1)])
         .split(area);
-    frame.render_widget(Paragraph::new(lines), chunks[0]);
+    let max_scroll = lines.len().saturating_sub(chunks[0].height as usize) as u16;
+    frame.render_widget(Paragraph::new(lines).scroll((app.debug_scroll.min(max_scroll), 0)), chunks[0]);
     let help = if app.emoji {
         t("f3_help_bar_emoji")
     } else {
         t("f3_help_bar")
     };
     frame.render_widget(
-        Paragraph::new(pad(help, chunks[1].width as usize)),
+        Paragraph::new(pad(&format!("j/k Scroll | {help}"), chunks[1].width as usize)),
         chunks[1],
     );
 }

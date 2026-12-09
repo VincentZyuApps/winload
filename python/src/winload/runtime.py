@@ -16,6 +16,10 @@ def map_key(key: int) -> Action:
         return Action.QUIT
     if key == curses.KEY_F0 + 3:
         return Action.TOGGLE_DEBUG
+    if key == ord("j"):
+        return Action.DEBUG_DOWN
+    if key == ord("k"):
+        return Action.DEBUG_UP
     if key == ord("="):
         return Action.TOGGLE_SEPARATOR
     if key in (ord("c"), ord("C")):

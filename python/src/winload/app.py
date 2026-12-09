@@ -17,6 +17,8 @@ class Action(Enum):
     TOGGLE_DEBUG = auto()
     TOGGLE_SEPARATOR = auto()
     TOGGLE_COLOR = auto()
+    DEBUG_DOWN = auto()
+    DEBUG_UP = auto()
     NONE = auto()
 
 
@@ -62,6 +64,7 @@ class App:
         self.current_device_idx = 0
         self.views: List[DeviceView] = []
         self.show_debug = False
+        self.debug_scroll = 0
         self.hide_separator = config.hide_separator
         self.no_color = config.no_color
         self._init_views()
@@ -128,6 +131,11 @@ class App:
             self.previous_device()
         elif action is Action.TOGGLE_DEBUG:
             self.show_debug = not self.show_debug
+            self.debug_scroll = 0
+        elif action is Action.DEBUG_DOWN and self.show_debug:
+            self.debug_scroll += 1
+        elif action is Action.DEBUG_UP and self.show_debug:
+            self.debug_scroll = max(0, self.debug_scroll - 1)
         elif action is Action.TOGGLE_SEPARATOR:
             self.hide_separator = not self.hide_separator
         elif action is Action.TOGGLE_COLOR:

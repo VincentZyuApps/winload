@@ -365,12 +365,12 @@ python/
 │       │   ├── zh_cn.py // 154 lines | Stores the Simplified Chinese localization catalog.
 │       │   └── zh_tw.py // 154 lines | Stores the Traditional Chinese localization catalog.
 │       ├── ui/
-│       │   ├── __init__.py // 266 lines | Coordinates curses layout, colors, application state, and public UI access.
-│       │   ├── debug.py // 111 lines | Draws the interactive F3 diagnostics overlay.
-│       │   └── panels.py // 219 lines | Draws classic traffic graphs and formatted statistics panels.
+│       │   ├── __init__.py // 271 lines | Coordinates curses layout, colors, application state, and public UI access.
+│       │   ├── debug.py // 130 lines | Draws the interactive F3 diagnostics overlay.
+│       │   └── panels.py // 236 lines | Draws classic traffic graphs and formatted statistics panels.
 │       ├── __init__.py // 2 lines | 📦 Marks the Python package and exposes package-level metadata.
 │       ├── __main__.py // 6 lines | ▶️ Runs the Python CLI entry point when invoked with python -m winload.
-│       ├── app.py // 135 lines | Owns mutable application state, traffic updates, and device navigation.
+│       ├── app.py // 143 lines | Owns mutable application state, traffic updates, and device navigation.
 │       ├── cli.py // 219 lines | Builds, localizes, parses, and validates the Python command-line interface.
 │       ├── collector.py // 121 lines | 📡 Collects network interface counters with psutil or the optional Netlink backend.
 │       ├── config.py // 73 lines | Defines immutable, strongly typed runtime configuration for the Python application.
@@ -379,7 +379,7 @@ python/
 │       ├── graph.py // 108 lines | 📊 Renders incoming and outgoing traffic graphs for terminal display.
 │       ├── main.py // 46 lines | Wires the Python CLI to diagnostics or the interactive terminal runtime.
 │       ├── netlink.py // 120 lines | 🔗 Reads Linux and Android network counters directly through RTNETLINK.
-│       ├── runtime.py // 62 lines | Manages the curses lifecycle, input mapping, refresh cadence, and UI rendering loop.
+│       ├── runtime.py // 66 lines | Manages the curses lifecycle, input mapping, refresh cadence, and UI rendering loop.
 │       └── stats.py // 208 lines | 📈 Calculates rolling traffic rates, totals, and adaptive graph scale values.
 └── _build_info.py // 73 lines | 🧾 Resolves source or packaged Git metadata for Python version output.
 
@@ -391,10 +391,10 @@ rust/
 │   │   ├── zh_cn.rs // 130 lines | Provides the complete Simplified Chinese localization catalog.
 │   │   └── zh_tw.rs // 130 lines | Provides the complete Traditional Chinese localization catalog.
 │   ├── ui/
-│   │   ├── debug.rs // 105 lines | Draws the F3 runtime diagnostics overlay.
-│   │   ├── mod.rs // 261 lines | Coordinates the ratatui layout, header, help bar, panels, and debug overlay.
-│   │   └── panels.rs // 488 lines | Draws traffic histories in classic, line, scatter, and bar styles with optional axes.
-│   ├── app.rs // 192 lines | Owns mutable application state, traffic collection, and device navigation.
+│   │   ├── debug.rs // 115 lines | Draws the F3 runtime diagnostics overlay.
+│   │   ├── mod.rs // 293 lines | Coordinates the ratatui layout, header, help bar, panels, and debug overlay.
+│   │   └── panels.rs // 489 lines | Draws traffic histories in classic, line, scatter, and bar styles with optional axes.
+│   ├── app.rs // 194 lines | Owns mutable application state, traffic collection, and device navigation.
 │   ├── cli.rs // 434 lines | Parses localized command-line arguments and produces a validated RunConfig.
 │   ├── collector.rs // 238 lines | 📡 Collects network interface counters and prepares traffic snapshots for the TUI.
 │   ├── config.rs // 194 lines | Defines validated, strongly typed runtime configuration shared by the Rust modules.
@@ -404,7 +404,7 @@ rust/
 │   ├── loopback.rs // 265 lines | 🪟 Captures and counts Windows loopback traffic through Npcap when enabled.
 │   ├── main.rs // 42 lines | Boots the Rust application and dispatches CLI actions to focused modules.
 │   ├── netlink.rs // 231 lines | 🔗 Reads Linux and Android network counters directly through RTNETLINK.
-│   ├── runtime.rs // 141 lines | Runs the terminal lifecycle, refresh loop, and semantic keyboard controls.
+│   ├── runtime.rs // 144 lines | Runs the terminal lifecycle, refresh loop, and semantic keyboard controls.
 │   └── stats.rs // 244 lines | 📈 Calculates rolling traffic rates, totals, and adaptive graph scale values.
 └── _build_info.rs // 51 lines | 🧾 Injects Git metadata and configures platform-specific linker behavior.
 ```

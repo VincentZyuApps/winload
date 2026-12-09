@@ -17,6 +17,7 @@ The project ships two implementations:
 
 ## Version Index 🧭
 
+- [v0.2.4-beta.1](#v024-beta1---2026-12-09-) 🧪
 - [v0.2.3](#v023---2026-12-01-) ✅
 - [v0.2.3-rc.1](#v023-rc1---2026-10-22-) 🚀
 - [v0.2.3-beta.6](#v023-beta6---2026-08-28-) 🧪
@@ -45,6 +46,11 @@ The project ships two implementations:
 - [v0.1.1-beta.1](#v011-beta1---2026-02-10-) 🛠️
 - [v0.1.0](#v010---2026-02-09-) 🌱
 - [Initial Development](#initial-development---2026-02-08-to-2026-02-09-) 🧪
+
+## [v0.2.4-beta.1] - 2026-12-09 🧪
+
+- Avoid bold styling for built-in Emoji to improve font fallback compatibility.
+- Show incoming and outgoing current, average, minimum, maximum and total traffic in the F3 overlay; support Emoji and scrolling in both editions.
 
 ## [v0.2.3] - 2026-12-01 ✅
 

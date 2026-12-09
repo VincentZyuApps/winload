@@ -2,6 +2,7 @@
 """Reusable curses panel rendering methods for the main UI."""
 
 import curses
+import re
 from typing import List
 
 from ..graph import get_graph_scale_label_unit, next_power_of_2_scaled, render_graph
@@ -10,6 +11,22 @@ from ..stats import TrafficStats, format_bytes, format_speed_unit
 
 
 class PanelMixin:
+    _icon_pattern = re.compile(r"⬇️|📥|⬆️|📤|⚡|📊|📏|🚀|📦|🖧|📡|😭|📌|⬅️|➡️|🔧|🚪|💡|🔗|📈|⏱️")
+
+    def _add_styled_icons(self, y: int, x: int, text: str, attr: int) -> None:
+        """Render known built-in icons without inheriting the bold attribute."""
+        col = x
+        pos = 0
+        for match in self._icon_pattern.finditer(text):
+            before = text[pos:match.start()]
+            self._safe_addstr(y, col, before, attr)
+            col += self._str_display_width(before)
+            icon = match.group()
+            self._safe_addstr(y, col, icon, attr & ~curses.A_BOLD)
+            col += self._str_display_width(icon)
+            pos = match.end()
+        self._safe_addstr(y, col, text[pos:], attr)
+
     def _draw_panel(
         self,
         start_row: int,
@@ -54,7 +71,7 @@ class PanelMixin:
         label_attr = self._color(self._get_bar_attr(label_color, bold=True))
         if self.bar_style == "fill":
             label_text = label_text.ljust(max_x - 1)
-        self._safe_addstr(
+        self._add_styled_icons(
             start_row, 0, label_text, label_attr,
         )
 
@@ -75,12 +92,12 @@ class PanelMixin:
                 if len(parts) == 2:
                     lbl_part = parts[0] + ": "
                     val_part = parts[1]
-                    self._safe_addstr(
+                    self._add_styled_icons(
                         r, stat_col, lbl_part,
                         self._color(curses.color_pair(self.COLOR_STAT_LABEL) | curses.A_BOLD),
                     )
                     self._safe_addstr(
-                        r, stat_col + len(lbl_part), val_part,
+                        r, stat_col + self._str_display_width(lbl_part), val_part,
                         self._color(curses.color_pair(self.COLOR_STAT_VALUE)),
                     )
                 else:
@@ -131,12 +148,12 @@ class PanelMixin:
             if len(parts) == 2:
                 lbl_part = parts[0] + ": "
                 val_part = parts[1]
-                self._safe_addstr(
+                self._add_styled_icons(
                     r, stat_col, lbl_part,
                     self._color(curses.color_pair(self.COLOR_STAT_LABEL) | curses.A_BOLD),
                 )
                 self._safe_addstr(
-                    r, stat_col + len(lbl_part), val_part,
+                    r, stat_col + self._str_display_width(lbl_part), val_part,
                     self._color(curses.color_pair(self.COLOR_STAT_VALUE)),
                 )
             else:
@@ -194,7 +211,7 @@ class PanelMixin:
         msg = t("terminal_too_small_emoji") if self.emoji else t("terminal_too_small")
         y = max_y // 2
         x = max(0, (max_x - len(msg)) // 2)
-        self._safe_addstr(
+        self._add_styled_icons(
             y, x, msg,
             self._color(curses.color_pair(self.COLOR_ERROR) | curses.A_BOLD),
         )

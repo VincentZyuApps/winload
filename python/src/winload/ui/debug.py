@@ -19,21 +19,46 @@ class DebugMixin:
         value_attr = self._color(curses.color_pair(self.COLOR_STAT_VALUE))
 
         row = 0
+        # Reserve the last row for the help bar and clamp to the content height.
+        content_rows = 29 + (2 if self.max_mode == "smart" else 0)
+        self.app.debug_scroll = min(self.app.debug_scroll, max(0, content_rows - (max_y - 1)))
+        offset = self.app.debug_scroll
+
+        def put(r: int, col: int, text: str, attr: int, icons: bool = False) -> None:
+            screen_row = r - offset
+            if 0 <= screen_row < max_y - 1:
+                (self._add_styled_icons if icons else self._safe_addstr)(screen_row, col, text, attr)
 
         def kv(r: int, key: str, val: str) -> int:
-            self._safe_addstr(r, 2, f"{key:<14}", label_attr)
-            self._safe_addstr(r, 16, str(val), value_attr)
+            put(r, 2, f"{key:<14}", label_attr)
+            put(r, 16, str(val), value_attr)
             return r + 1
 
         def section(r: int, title: str) -> int:
-            self._safe_addstr(r, 0, title, section_attr)
+            put(r, 0, title, section_attr)
             return r + 1
 
         on_off = lambda b: t("on") if b else t("off")
 
         # Title
-        self._safe_addstr(row, 0, t("f3_title"), title_attr)
+        put(row, 0, t("f3_title"), title_attr)
         row += 2
+
+        # Keep the five most important statistics visible even in small panes.
+        view = self.current_view
+        for key, icon, field in (("stat_curr", "⚡", "current"),
+                                 ("stat_avg", "📊", "average"),
+                                 ("stat_min", "📏", "minimum"),
+                                 ("stat_max", "🚀", "maximum"),
+                                 ("stat_ttl", "📦", "total")):
+            incoming = getattr(view.engine.incoming, field)
+            outgoing = getattr(view.engine.outgoing, field)
+            formatter = format_bytes if field == "total" else lambda v: format_speed_unit(v if v != float("inf") else 0, self.unit)
+            prefix = f"{icon} " if self.emoji else ""
+            text = f"  {prefix}{t(key)}: ↓ {formatter(incoming)} | ↑ {formatter(outgoing)}"
+            put(row, 0, text, label_attr, icons=True)
+            row += 1
+        row += 1
 
         # Version & System
         try:
@@ -83,12 +108,6 @@ class DebugMixin:
         addr = view.get_addr_str() or t("addr_none")
         row = kv(row, t("debug_device_name"), f"{view.name} ({device_idx + 1}/{len(self.views)})")
         row = kv(row, t("debug_device_addr"), addr)
-        row = kv(row, t("debug_in_curr"), format_speed_unit(view.engine.incoming.current, self.unit))
-        row = kv(row, t("debug_out_curr"), format_speed_unit(view.engine.outgoing.current, self.unit))
-        row = kv(row, t("debug_in_total"), format_bytes(view.engine.incoming.total))
-        row = kv(row, t("debug_out_total"), format_bytes(view.engine.outgoing.total))
-        row = kv(row, t("debug_in_peak"), format_speed_unit(view.engine.incoming.maximum, self.unit))
-        row = kv(row, t("debug_out_peak"), format_speed_unit(view.engine.outgoing.maximum, self.unit))
         row += 1
 
         # Colors
@@ -102,7 +121,7 @@ class DebugMixin:
         row = kv(row, t("debug_out_color"), fmt_color(self.out_color_rgb, "gold"))
 
         # Help bar (bottom)
-        help_text = t("f3_help_bar_emoji") if self.emoji else t("f3_help_bar")
+        help_text = "j/k Scroll | " + (t("f3_help_bar_emoji") if self.emoji else t("f3_help_bar"))
         help_attr = self._color(self._get_bar_attr(self.COLOR_HELP))
         if self.bar_style == "fill":
             help_text = help_text.ljust(max_x - 1)
