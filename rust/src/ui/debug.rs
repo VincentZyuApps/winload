@@ -38,7 +38,13 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
         lines.push(Line::from(format!("  {}", view.info.name)));
         for (key, icon, incoming, outgoing) in rows {
             let icon = if app.emoji { format!("{icon} ") } else { String::new() };
-            lines.push(styled_icons(&format!("  {icon}{}: ↓ {incoming} | ↑ {outgoing}", t(key)), label));
+            let text = format!("  {icon}{}: ↓ {incoming} | ↑ {outgoing}", t(key));
+            if super::display_width(&text) > area.width as usize {
+                lines.push(styled_icons(&format!("  {icon}{}: ↓ {incoming}", t(key)), label));
+                lines.push(styled_icons(&format!("    ↑ {outgoing}"), label));
+            } else {
+                lines.push(styled_icons(&text, label));
+            }
         }
         lines.push(Line::from(""));
     }

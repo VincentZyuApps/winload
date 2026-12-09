@@ -366,7 +366,7 @@ python/
 │       │   └── zh_tw.py // 154 lines | Stores the Traditional Chinese localization catalog.
 │       ├── ui/
 │       │   ├── __init__.py // 271 lines | Coordinates curses layout, colors, application state, and public UI access.
-│       │   ├── debug.py // 130 lines | Draws the interactive F3 diagnostics overlay.
+│       │   ├── debug.py // 137 lines | Draws the interactive F3 diagnostics overlay.
 │       │   └── panels.py // 236 lines | Draws classic traffic graphs and formatted statistics panels.
 │       ├── __init__.py // 2 lines | 📦 Marks the Python package and exposes package-level metadata.
 │       ├── __main__.py // 6 lines | ▶️ Runs the Python CLI entry point when invoked with python -m winload.
@@ -391,7 +391,7 @@ rust/
 │   │   ├── zh_cn.rs // 130 lines | Provides the complete Simplified Chinese localization catalog.
 │   │   └── zh_tw.rs // 130 lines | Provides the complete Traditional Chinese localization catalog.
 │   ├── ui/
-│   │   ├── debug.rs // 115 lines | Draws the F3 runtime diagnostics overlay.
+│   │   ├── debug.rs // 121 lines | Draws the F3 runtime diagnostics overlay.
 │   │   ├── mod.rs // 293 lines | Coordinates the ratatui layout, header, help bar, panels, and debug overlay.
 │   │   └── panels.rs // 489 lines | Draws traffic histories in classic, line, scatter, and bar styles with optional axes.
 │   ├── app.rs // 194 lines | Owns mutable application state, traffic collection, and device navigation.

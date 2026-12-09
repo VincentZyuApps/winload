@@ -20,7 +20,8 @@ class DebugMixin:
 
         row = 0
         # Reserve the last row for the help bar and clamp to the content height.
-        content_rows = 33 + (2 if self.max_mode == "smart" else 0)
+        # Narrow terminals wrap each statistics row into two lines.
+        content_rows = 33 + (2 if self.max_mode == "smart" else 0) + (5 if max_x < 55 else 0)
         self.app.debug_scroll = min(self.app.debug_scroll, max(0, content_rows - (max_y - 1)))
         offset = self.app.debug_scroll
 
@@ -55,9 +56,15 @@ class DebugMixin:
             outgoing = getattr(view.engine.outgoing, field)
             formatter = format_bytes if field == "total" else lambda v: format_speed_unit(v if v != float("inf") else 0, self.unit)
             prefix = f"{icon} " if self.emoji else ""
-            text = f"  {prefix}{t(key)}: ↓ {formatter(incoming)} | ↑ {formatter(outgoing)}"
-            put(row, 0, text, label_attr, icons=True)
-            row += 1
+            if max_x < 55:
+                put(row, 0, f"  {prefix}{t(key)}: ↓ {formatter(incoming)}", label_attr, icons=True)
+                row += 1
+                put(row, 0, f"    ↑ {formatter(outgoing)}", label_attr)
+                row += 1
+            else:
+                text = f"  {prefix}{t(key)}: ↓ {formatter(incoming)} | ↑ {formatter(outgoing)}"
+                put(row, 0, text, label_attr, icons=True)
+                row += 1
         row += 1
 
         # Version & System
