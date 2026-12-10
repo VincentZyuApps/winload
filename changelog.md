@@ -53,7 +53,7 @@ The project ships two implementations:
 ### Release Focus 🎯
 
 - 🎨 Aligns the default incoming/outgoing colors across both editions: the Python edition now uses the same cyan (`#00D7FF`) and gold (`#FFAF00`) direction accents as Rust, selected from the xterm 256-color palette without mutating the terminal's global palette, and falls back to ANSI cyan/yellow on 8-color terminals.
-- 🧪 Reports truthful F3 colors: the Python overlay now reflects the actual applied color and fallback instead of always claiming cyan/gold defaults; Rust F3 colors likewise compare against the real `#00D7FF`/`#FFAF00` defaults.
+- 🧪 Reports truthful F3 colors: the Python overlay reflects the applied 256-color conversion or the ANSI fallback when the terminal cannot represent a requested color; Rust F3 compares against the real `#00D7FF`/`#FFAF00` defaults.
 - 🖥️ Aligns the Rust and Python F3 diagnostic sections, row order, statistics and scrolling; Python gains the Graph/X-axis/Y-axis rows (showing its fixed classic graph and `—` placeholders for unsupported axes) and always renders the smart-peak rows.
 - 🐛 Fixes the Python stats column drifting between panels in Emoji mode by pinning the stats column width to the same fixed 24/28-column layout Rust uses.
 - 🔧 Displays the source-tree version instead of stale installed package metadata and normalizes Python prerelease spellings (for example `0.2.4b2` → `0.2.4-beta.2`).

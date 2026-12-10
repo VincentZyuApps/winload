@@ -62,28 +62,29 @@ class UI(PanelMixin, DebugMixin):
         except curses.error:
             pass
         # Use the xterm palette without mutating the terminal's global colors.
-        def direction(pair, rgb, default, ansi, palette_index):
+        def direction(pair, rgb, default, ansi, ansi_name, palette_index):
             color = palette_index if getattr(curses, "COLORS", 0) >= 256 else ansi
-            display = default
+            display = default if getattr(curses, "COLORS", 0) >= 256 else f"{ansi_name} (fallback)"
             if rgb:
                 if getattr(curses, "COLORS", 0) >= 256:
-                    r, g, b = (min(5, round(v / 51)) for v in rgb)
-                    color = 16 + 36 * r + 6 * g + b
-                    display = f"#{rgb[0]:02x}{rgb[1]:02x}{rgb[2]:02x} (256-color)"
+                    levels = (0, 95, 135, 175, 215, 255)
+                    r, g, b = (min(levels, key=lambda lv: abs(lv - v)) for v in rgb)
+                    color = 16 + 36 * levels.index(r) + 6 * levels.index(g) + levels.index(b)
+                    display = f"#{r:02x}{g:02x}{b:02x} (256-color)"
                 else:
-                    display = f"{default} (fallback)"
+                    display = f"{ansi_name} (fallback)"
             try:
                 curses.init_pair(pair, color, -1)
                 return pair, display
             except curses.error:
                 try:
                     curses.init_pair(pair, ansi, -1)
-                    return pair, f"{default} (fallback)"
+                    return pair, f"{ansi_name} (fallback)"
                 except curses.error:
                     return self.COLOR_GRAPH_FULL, "green (fallback)"
 
-        self.COLOR_IN_GRAPH, self.in_color_display = direction(11, self.in_color_rgb, "cyan", curses.COLOR_CYAN, 45)
-        self.COLOR_OUT_GRAPH, self.out_color_display = direction(12, self.out_color_rgb, "gold", curses.COLOR_YELLOW, 214)
+        self.COLOR_IN_GRAPH, self.in_color_display = direction(11, self.in_color_rgb, "cyan", curses.COLOR_CYAN, "cyan", 45)
+        self.COLOR_OUT_GRAPH, self.out_color_display = direction(12, self.out_color_rgb, "gold", curses.COLOR_YELLOW, "yellow", 214)
         self.COLOR_IN_LABEL = self.COLOR_IN_GRAPH
         self.COLOR_OUT_LABEL = self.COLOR_OUT_GRAPH
         try:

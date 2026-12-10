@@ -173,15 +173,11 @@ class PanelMixin:
 
     @staticmethod
     def _str_display_width(s: str) -> int:
-        """计算字符串在终端中的显示宽度（CJK 字符占 2 列）
-
-        注：U+2190-U+2193 箭头在多数终端（含 xterm/Windows Terminal）按宽字符渲染，
-        与 wcwidth(W) 一致，这里也按 2 列计算，避免列偏移。
-        """
+        """计算字符串在终端中的显示宽度（CJK 字符占 2 列）。"""
         w = 0
         for ch in s:
             cp = ord(ch)
-            if (cp == 0x26A1 or 0x1100 <= cp <= 0x115F or 0x2190 <= cp <= 0x2193
+            if (cp == 0x26A1 or 0x1100 <= cp <= 0x115F
                     or 0x2E80 <= cp <= 0x9FFF
                     or 0xAC00 <= cp <= 0xD7AF or 0xF900 <= cp <= 0xFAFF
                     or 0xFE30 <= cp <= 0xFE4F or 0xFF01 <= cp <= 0xFF60

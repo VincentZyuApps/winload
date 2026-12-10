@@ -50,12 +50,17 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
         }
         lines.push(Line::from(""));
     }
-    let mut row = |name: &str, value: String| {
-        lines.push(Line::from(vec![
-            Span::styled(format!("  {:<14}", name), label),
+    // Pad labels to 16 terminal cells (2 leading spaces + 14), counting
+    // display width so CJK labels align the same as English ones.
+    let kv_span = |name: &str, value: String| {
+        let visible = 2 + super::display_width(name);
+        let padding = " ".repeat(16usize.saturating_sub(visible));
+        Line::from(vec![
+            Span::styled(format!("  {name}{padding}"), label),
             Span::raw(value),
-        ]))
+        ])
     };
+    let mut row = |name: &str, value: String| lines.push(kv_span(name, value));
     row(
         t("debug_version"),
         format!("{} (Rust edition)", env!("CARGO_PKG_VERSION")),
@@ -72,7 +77,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
     drop(row);
     lines.push(Line::from(""));
     lines.push(Line::from(Span::styled(t("debug_section_params"), section)));
-    let mut row = |name: &str, value: String| lines.push(Line::from(vec![Span::styled(format!("  {:<14}", name), label), Span::raw(value)]));
+    let mut row = |name: &str, value: String| lines.push(kv_span(name, value));
     row(t("debug_interval"), format!("{} ms", app.interval));
     row(t("debug_average"), format!("{} s", app.average));
     row(t("debug_unit"), format!("{:?}", app.unit).to_lowercase());
@@ -97,7 +102,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
     drop(row);
     lines.push(Line::from(""));
     lines.push(Line::from(Span::styled(t("debug_section_yaxis"), section)));
-    let mut row = |name: &str, value: String| lines.push(Line::from(vec![Span::styled(format!("  {:<14}", name), label), Span::raw(value)]));
+    let mut row = |name: &str, value: String| lines.push(kv_span(name, value));
     let mode = match app.max_mode {
         MaxMode::Smart => t("yaxis_smart").replace("{sec}", &format!("{}", app.max_half_life)),
         MaxMode::Fixed => t("yaxis_fixed").replace("{val}", &stats::format_speed_unit(app.max_y_value.unwrap_or(0.0), app.unit)),
@@ -110,7 +115,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
     drop(row);
     lines.push(Line::from(""));
     lines.push(Line::from(Span::styled(t("debug_section_device"), section)));
-    let mut row = |name: &str, value: String| lines.push(Line::from(vec![Span::styled(format!("  {:<14}", name), label), Span::raw(value)]));
+    let mut row = |name: &str, value: String| lines.push(kv_span(name, value));
     if let Some(view) = app.current_view() {
         row(
             t("debug_device_name"),
@@ -129,7 +134,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
     drop(row);
     lines.push(Line::from(""));
     lines.push(Line::from(Span::styled(t("debug_section_colors"), section)));
-    let mut row = |name: &str, value: String| lines.push(Line::from(vec![Span::styled(format!("  {:<14}", name), label), Span::raw(value)]));
+    let mut row = |name: &str, value: String| lines.push(kv_span(name, value));
     row(t("debug_in_color"), format_color(app.in_color, Color::Rgb(0, 215, 255), "cyan"));
     row(t("debug_out_color"), format_color(app.out_color, Color::Rgb(255, 175, 0), "gold"));
     drop(row);

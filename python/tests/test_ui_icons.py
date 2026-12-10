@@ -37,6 +37,24 @@ class IconTests(unittest.TestCase):
                                 COLOR_RED=1, create=True):
                 ui = UI(None, app)
             self.assertEqual((pairs[ui.COLOR_IN_GRAPH], pairs[ui.COLOR_OUT_GRAPH]), expected)
+            if colors == 8:
+                self.assertEqual(ui.out_color_display, "yellow (fallback)")
+
+    def test_xterm_color_cube_and_arrow_width(self):
+        config = types.SimpleNamespace(title=None, title_align="center", emoji=True, unit="bit",
+            max_mode="legacy", max_half_life=10, max_y_value=None, no_graph=False,
+            unicode=False, bar_style="plain", in_color=(95, 0, 0), out_color=None, interval=500, average=300)
+        app = types.SimpleNamespace(config=config, collector=None, show_debug=False)
+        pairs = {}
+        with patch.multiple(curses, start_color=lambda: None, use_default_colors=lambda: None,
+                            init_pair=lambda pair, fg, bg: pairs.update({pair: fg}),
+                            curs_set=lambda _: None, COLORS=256, COLOR_WHITE=7,
+                            COLOR_CYAN=6, COLOR_GREEN=2, COLOR_YELLOW=3,
+                            COLOR_RED=1, create=True):
+            ui = UI(None, app)
+        self.assertEqual(pairs[ui.COLOR_IN_GRAPH], 52)
+        self.assertEqual(ui.in_color_display, "#5f0000 (256-color)")
+        self.assertEqual(PanelMixin._str_display_width("↑↓"), 2)
 
     def test_icon_does_not_inherit_bold_and_text_does(self):
         writes = []
