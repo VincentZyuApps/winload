@@ -361,20 +361,20 @@ python/
 │   └── winload/
 │       ├── i18n/
 │       │   ├── __init__.py // 32 lines | Selects the active language and exposes stable translation helpers.
-│       │   ├── en_us.py // 155 lines | Stores the English localization catalog.
-│       │   ├── zh_cn.py // 155 lines | Stores the Simplified Chinese localization catalog.
-│       │   └── zh_tw.py // 155 lines | Stores the Traditional Chinese localization catalog.
+│       │   ├── en_us.py // 158 lines | Stores the English localization catalog.
+│       │   ├── zh_cn.py // 158 lines | Stores the Simplified Chinese localization catalog.
+│       │   └── zh_tw.py // 158 lines | Stores the Traditional Chinese localization catalog.
 │       ├── ui/
-│       │   ├── __init__.py // 271 lines | Coordinates curses layout, colors, application state, and public UI access.
-│       │   ├── debug.py // 137 lines | Draws the interactive F3 diagnostics overlay.
-│       │   └── panels.py // 236 lines | Draws classic traffic graphs and formatted statistics panels.
+│       │   ├── __init__.py // 285 lines | Coordinates curses layout, colors, application state, and public UI access.
+│       │   ├── debug.py // 140 lines | Draws the interactive F3 diagnostics overlay.
+│       │   └── panels.py // 241 lines | Draws classic traffic graphs and formatted statistics panels.
 │       ├── __init__.py // 2 lines | 📦 Marks the Python package and exposes package-level metadata.
 │       ├── __main__.py // 6 lines | ▶️ Runs the Python CLI entry point when invoked with python -m winload.
 │       ├── app.py // 143 lines | Owns mutable application state, traffic updates, and device navigation.
 │       ├── cli.py // 219 lines | Builds, localizes, parses, and validates the Python command-line interface.
 │       ├── collector.py // 121 lines | 📡 Collects network interface counters with psutil or the optional Netlink backend.
 │       ├── config.py // 73 lines | Defines immutable, strongly typed runtime configuration for the Python application.
-│       ├── diagnostics.py // 162 lines | Reports version, build, system, and network-interface diagnostic information.
+│       ├── diagnostics.py // 163 lines | Reports version, build, system, and network-interface diagnostic information.
 │       ├── emoji.py // 48 lines | ✨ Decorates CLI-facing labels with optional emoji icons.
 │       ├── graph.py // 108 lines | 📊 Renders incoming and outgoing traffic graphs for terminal display.
 │       ├── main.py // 46 lines | Wires the Python CLI to diagnostics or the interactive terminal runtime.
@@ -391,7 +391,7 @@ rust/
 │   │   ├── zh_cn.rs // 131 lines | Provides the complete Simplified Chinese localization catalog.
 │   │   └── zh_tw.rs // 131 lines | Provides the complete Traditional Chinese localization catalog.
 │   ├── ui/
-│   │   ├── debug.rs // 123 lines | Draws the F3 runtime diagnostics overlay.
+│   │   ├── debug.rs // 166 lines | Draws the F3 runtime diagnostics overlay.
 │   │   ├── mod.rs // 293 lines | Coordinates the ratatui layout, header, help bar, panels, and debug overlay.
 │   │   └── panels.rs // 489 lines | Draws traffic histories in classic, line, scatter, and bar styles with optional axes.
 │   ├── app.rs // 196 lines | Owns mutable application state, traffic collection, and device navigation.

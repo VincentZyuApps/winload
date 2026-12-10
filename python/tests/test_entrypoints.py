@@ -6,13 +6,16 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from winload.diagnostics import get_version
+from winload.diagnostics import _display_version, get_version
 
 
 class EntrypointTests(unittest.TestCase):
     def test_installed_prerelease_version_uses_project_spelling(self):
-        with patch("winload.diagnostics.get_pkg_version", return_value="0.2.3rc1"):
-            self.assertEqual(get_version(), "0.2.3-rc.1")
+        self.assertEqual(_display_version("0.2.4b2"), "0.2.4-beta.2")
+
+    def test_source_version_ignores_stale_installed_metadata(self):
+        with patch("winload.diagnostics.get_pkg_version", return_value="0.2.3b5"):
+            self.assertEqual(get_version(), "0.2.4-beta.2")
 
     def test_python_module_version(self):
         python_root = Path(__file__).resolve().parents[1]
@@ -27,7 +30,7 @@ class EntrypointTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("winload 0.2.4-beta.1 (Python edition)", result.stdout)
+        self.assertIn("winload 0.2.4-beta.2 (Python edition)", result.stdout)
 
 
 if __name__ == "__main__":

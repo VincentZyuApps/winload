@@ -44,9 +44,9 @@ class PanelMixin:
         graph_color = self.COLOR_IN_GRAPH if is_incoming else self.COLOR_OUT_GRAPH
         label_color = self.COLOR_IN_LABEL if is_incoming else self.COLOR_OUT_LABEL
 
-        # 统计信息（5 行）
+        # 统计信息（5 行）；与 Rust 一致使用固定宽度（Emoji 图标占 2 列）
         stat_lines = self._format_stats(stats)
-        stat_width = max(len(s) for s in stat_lines) + 2 if stat_lines else 20
+        stat_width = 28 if self.emoji else 24
 
         # 确定缩放上限
         if self.max_mode == "fixed":
@@ -173,11 +173,16 @@ class PanelMixin:
 
     @staticmethod
     def _str_display_width(s: str) -> int:
-        """计算字符串在终端中的显示宽度（CJK 字符占 2 列）"""
+        """计算字符串在终端中的显示宽度（CJK 字符占 2 列）
+
+        注：U+2190-U+2193 箭头在多数终端（含 xterm/Windows Terminal）按宽字符渲染，
+        与 wcwidth(W) 一致，这里也按 2 列计算，避免列偏移。
+        """
         w = 0
         for ch in s:
             cp = ord(ch)
-            if (cp == 0x26A1 or 0x1100 <= cp <= 0x115F or 0x2E80 <= cp <= 0x9FFF
+            if (cp == 0x26A1 or 0x1100 <= cp <= 0x115F or 0x2190 <= cp <= 0x2193
+                    or 0x2E80 <= cp <= 0x9FFF
                     or 0xAC00 <= cp <= 0xD7AF or 0xF900 <= cp <= 0xFAFF
                     or 0xFE30 <= cp <= 0xFE4F or 0xFF01 <= cp <= 0xFF60
                     or 0xFFE0 <= cp <= 0xFFE6 or 0x20000 <= cp <= 0x2FA1F
