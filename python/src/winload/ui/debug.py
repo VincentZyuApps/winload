@@ -3,6 +3,7 @@
 
 import curses
 
+from ..diagnostics import get_version
 from ..i18n import get_lang, t
 from ..stats import format_bytes, format_speed_unit
 
@@ -14,21 +15,15 @@ class DebugMixin:
         from ..i18n import get_lang
 
         title_attr = self._color(curses.color_pair(self.COLOR_SEPARATOR) | curses.A_BOLD)
-        section_attr = self._color(curses.color_pair(self.COLOR_HELP) | curses.A_BOLD)
+        section_attr = self._color(curses.color_pair(self.COLOR_SECTION) | curses.A_BOLD)
         label_attr = self._color(curses.color_pair(self.COLOR_STAT_LABEL) | curses.A_BOLD)
         value_attr = self._color(curses.color_pair(self.COLOR_STAT_VALUE))
 
         row = 0
-        # Reserve the last row for the help bar and clamp to the content height.
-        # Narrow terminals wrap each statistics row into two lines.
-        content_rows = 33 + (2 if self.max_mode == "smart" else 0) + (5 if max_x < 55 else 0)
-        self.app.debug_scroll = min(self.app.debug_scroll, max(0, content_rows - (max_y - 1)))
-        offset = self.app.debug_scroll
+        writes = []
 
         def put(r: int, col: int, text: str, attr: int, icons: bool = False) -> None:
-            screen_row = r - offset
-            if 0 <= screen_row < max_y - 1:
-                (self._add_styled_icons if icons else self._safe_addstr)(screen_row, col, text, attr)
+            writes.append((r, col, text, attr, icons))
 
         def kv(r: int, key: str, val: str) -> int:
             put(r, 2, f"{key:<14}", label_attr)
@@ -47,6 +42,8 @@ class DebugMixin:
 
         # Keep the five most important statistics visible even in small panes.
         view = self.current_view
+        put(row, 0, f"  {view.name}", value_attr)
+        row += 1
         for key, icon, field in (("stat_curr", "⚡", "current"),
                                  ("stat_avg", "📊", "average"),
                                  ("stat_min", "📏", "minimum"),
@@ -56,25 +53,21 @@ class DebugMixin:
             outgoing = getattr(view.engine.outgoing, field)
             formatter = format_bytes if field == "total" else lambda v: format_speed_unit(v if v != float("inf") else 0, self.unit)
             prefix = f"{icon} " if self.emoji else ""
-            if max_x < 55:
+            text = f"  {prefix}{t(key)}: ↓ {formatter(incoming)} | ↑ {formatter(outgoing)}"
+            if self._str_display_width(text) > max_x:
                 put(row, 0, f"  {prefix}{t(key)}: ↓ {formatter(incoming)}", label_attr, icons=True)
                 row += 1
                 put(row, 0, f"    ↑ {formatter(outgoing)}", label_attr)
                 row += 1
             else:
-                text = f"  {prefix}{t(key)}: ↓ {formatter(incoming)} | ↑ {formatter(outgoing)}"
                 put(row, 0, text, label_attr, icons=True)
                 row += 1
         row += 1
 
         # Version & System
-        try:
-            from importlib.metadata import version as _get_ver
-            ver = _get_ver("winload")
-        except Exception:
-            ver = "unknown"
-        row = kv(row, t("debug_version"), f"{ver} (Python edition)")
-        row = kv(row, t("debug_system"), f"{platform.system()} | {platform.machine()}")
+        row = kv(row, t("debug_version"), f"{get_version()} (Python edition)")
+        arch = {"amd64": "x86_64", "arm64": "aarch64"}.get(platform.machine().lower(), platform.machine().lower())
+        row = kv(row, t("debug_system"), f"{platform.system().lower()} | {arch}")
         row = kv(row, t("debug_language"), get_lang())
         row += 1
 
@@ -89,6 +82,9 @@ class DebugMixin:
         row = kv(row, t("debug_no_graph"), on_off(self.no_graph))
         row = kv(row, t("debug_no_color"), on_off(self.no_color))
         row = kv(row, t("debug_hide_sep"), on_off(self.hide_separator))
+        row = kv(row, t("graph_style") + ":", "classic")
+        row = kv(row, t("x_axis") + ":", "—")
+        row = kv(row, t("y_axis") + ":", "—")
         row += 1
 
         # Y-axis Scaling
@@ -102,11 +98,10 @@ class DebugMixin:
         row = kv(row, t("debug_yaxis_mode"), mode_str)
 
         view = self.current_view
-        if self.max_mode == "smart":
-            row = kv(row, t("debug_in_smooth"), format_speed_unit(
-                view.engine.incoming_smooth_peak, self.unit))
-            row = kv(row, t("debug_out_smooth"), format_speed_unit(
-                view.engine.outgoing_smooth_peak, self.unit))
+        row = kv(row, t("debug_in_smooth"), format_speed_unit(
+            view.engine.incoming_smooth_peak, self.unit) if self.max_mode == "smart" else "—")
+        row = kv(row, t("debug_out_smooth"), format_speed_unit(
+            view.engine.outgoing_smooth_peak, self.unit) if self.max_mode == "smart" else "—")
         row += 1
 
         # Device
@@ -119,13 +114,21 @@ class DebugMixin:
 
         # Colors
         row = section(row, t("debug_section_colors"))
-        def fmt_color(rgb_tuple, default_name):
+        def fmt_color(rgb_tuple, default_name, actual):
+            if actual and "fallback" in actual:
+                return actual
             if rgb_tuple:
                 r, g, b = rgb_tuple
-                return f"#{r:02x}{g:02x}{b:02x}"
+                return actual or f"#{r:02x}{g:02x}{b:02x}"
             return f"{default_name} {t('default_tag')}"
-        row = kv(row, t("debug_in_color"), fmt_color(self.in_color_rgb, "cyan"))
-        row = kv(row, t("debug_out_color"), fmt_color(self.out_color_rgb, "gold"))
+        row = kv(row, t("debug_in_color"), fmt_color(self.in_color_rgb, "cyan", getattr(self, "in_color_display", None)))
+        row = kv(row, t("debug_out_color"), fmt_color(self.out_color_rgb, "gold", getattr(self, "out_color_display", None)))
+
+        self.app.debug_scroll = min(self.app.debug_scroll, max(0, row - max(0, max_y - 1)))
+        for r, col, text, attr, icons in writes:
+            screen_row = r - self.app.debug_scroll
+            if 0 <= screen_row < max_y - 1:
+                (self._add_styled_icons if icons else self._safe_addstr)(screen_row, col, text, attr)
 
         # Help bar (bottom)
         help_text = t("debug_scroll") + " | " + (t("f3_help_bar_emoji") if self.emoji else t("f3_help_bar"))

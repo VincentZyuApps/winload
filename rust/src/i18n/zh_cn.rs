@@ -72,7 +72,7 @@ pub(super) fn t(key: &str) -> &'static str {
         "f3_help_bar" => " F3 返回 | ←/→ 切换设备 | q 退出",
         "f3_help_bar_emoji" => " 🔧 F3 返回 | ⬅️/➡️ 切换 | 🚪 q 退出",
         // F3 debug overlay
-        "f3_title" => "═══ winload 调试信息 (F3) ═══",
+        "f3_title" => "═══ Winload 调试信息 (F3) ═══",
         "terminal_too_small" => "终端窗口太小！",
         "terminal_too_small_emoji" => "😭 终端窗口太小！📌",
         "loopback_warning" => " ⚠ 回环设备：请使用 --npcap (npcap.com)",

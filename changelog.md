@@ -17,6 +17,7 @@ The project ships two implementations:
 
 ## Version Index 🧭
 
+- [v0.2.4-beta.2](#v024-beta2---2026-12-10-) 🧪
 - [v0.2.4-beta.1](#v024-beta1---2026-12-09-) 🧪
 - [v0.2.3](#v023---2026-12-01-) ✅
 - [v0.2.3-rc.1](#v023-rc1---2026-10-22-) 🚀
@@ -47,19 +48,32 @@ The project ships two implementations:
 - [v0.1.0](#v010---2026-02-09-) 🌱
 - [Initial Development](#initial-development---2026-02-08-to-2026-02-09-) 🧪
 
+## [v0.2.4-beta.2] - 2026-12-10 🧪
+
+### Release Focus 🎯
+
+- 🎨 Aligns the default incoming/outgoing colors across both editions: the Python edition now uses the same cyan (`#00D7FF`) and gold (`#FFAF00`) direction accents as Rust, selected from the xterm 256-color palette without mutating the terminal's global palette, and falls back to ANSI cyan/yellow on 8-color terminals.
+- 🧪 Reports truthful F3 colors: the Python overlay reflects the applied 256-color conversion or the ANSI fallback when the terminal cannot represent a requested color; Rust F3 compares against the real `#00D7FF`/`#FFAF00` defaults.
+- 🖥️ Aligns the Rust and Python F3 diagnostic sections, row order, statistics and scrolling; Python gains the Graph/X-axis/Y-axis rows (showing its fixed classic graph and `—` placeholders for unsupported axes) and always renders the smart-peak rows.
+- 🐛 Fixes the Python stats column drifting between panels in Emoji mode by pinning the stats column width to the same fixed 24/28-column layout Rust uses.
+- 🔧 Displays the source-tree version instead of stale installed package metadata and normalizes Python prerelease spellings (for example `0.2.4b2` → `0.2.4-beta.2`).
+- ✨ Capitalizes `Winload` in the localized F3 titles of both editions.
+
 ## [v0.2.4-beta.1] - 2026-12-09 🧪
 
-- Avoid bold styling for built-in Emoji to improve font fallback compatibility.
-- Show incoming and outgoing current, average, minimum, maximum and total traffic in the F3 overlay; support Emoji and scrolling in both editions.
+### Release Focus 🎯
+
+- 🎨 Avoids bold styling for built-in Emoji to improve font fallback compatibility.
+- 📊 Shows incoming and outgoing current, average, minimum, maximum and total traffic in the F3 overlay; supports Emoji and scrolling in both editions.
 
 ## [v0.2.3] - 2026-12-01 ✅
 
 ### Release Focus 🎯
 
-- Promotes `v0.2.3-rc.1` to the stable release and aligns the Python package, Rust crate, and CLI version output at `0.2.3`.
-- Since `v0.1.12`, both editions have gained emoji-aware shortcut help and consistent `C`, PageUp, and PageDown controls; the Rust edition also offers configurable graph styles and axes with fixed elapsed-time ticks.
-- Stabilizes the sampling window, improves Windows Npcap thread cleanup, and validates Linux and Android Netlink responses with a bounded timeout.
-- Verifies installer downloads against SHA-256 checksums and fixes GitHub and Gitee installer links and Termux detection.
+- 🚀 Promotes `v0.2.3-rc.1` to the stable release and aligns the Python package, Rust crate, and CLI version output at `0.2.3`.
+- ✨ Since `v0.1.12`, both editions have gained emoji-aware shortcut help and consistent `C`, PageUp, and PageDown controls; the Rust edition also offers configurable graph styles and axes with fixed elapsed-time ticks.
+- 🛠️ Stabilizes the sampling window, improves Windows Npcap thread cleanup, and validates Linux and Android Netlink responses with a bounded timeout.
+- 🔐 Verifies installer downloads against SHA-256 checksums and fixes GitHub and Gitee installer links and Termux detection.
 
 ## [v0.2.3-rc.1] - 2026-10-22 🚀
 

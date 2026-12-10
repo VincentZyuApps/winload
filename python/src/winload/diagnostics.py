@@ -56,16 +56,17 @@ def _display_version(version: str) -> str:
 
 def get_version() -> str:
     try:
-        return _display_version(get_pkg_version("winload"))
+        source = Path(__file__).resolve()
+        root = source.parents[2]
+        if (root / "src" / "winload" / "diagnostics.py").resolve() == source:
+            text = (root / "pyproject.toml").read_text(encoding="utf-8")
+            match = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
+            if match:
+                return match.group(1)
     except Exception:
         pass
     try:
-        text = (Path(__file__).resolve().parents[2] / "pyproject.toml").read_text(
-            encoding="utf-8"
-        )
-        match = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
-        if match:
-            return match.group(1)
+        return _display_version(get_pkg_version("winload"))
     except Exception:
         pass
     return "unknown"

@@ -23,6 +23,7 @@ class UI(PanelMixin, DebugMixin):
     COLOR_STAT_VALUE = 8
     COLOR_HELP = 9
     COLOR_ERROR = 10
+    COLOR_SECTION = 13
 
     def __init__(self, stdscr: "curses.window", app: App):
         self.stdscr = stdscr
@@ -43,6 +44,7 @@ class UI(PanelMixin, DebugMixin):
         self.out_color_rgb = config.out_color
         self.interval = config.interval
         self.average = config.average
+        self._last_debug = app.show_debug
         curses.start_color()
         curses.use_default_colors()
         try:
@@ -54,28 +56,37 @@ class UI(PanelMixin, DebugMixin):
             curses.init_pair(self.COLOR_GRAPH_LOW, curses.COLOR_WHITE, -1)
             curses.init_pair(self.COLOR_STAT_LABEL, curses.COLOR_CYAN, -1)
             curses.init_pair(self.COLOR_STAT_VALUE, curses.COLOR_WHITE, -1)
-            curses.init_pair(self.COLOR_HELP, curses.COLOR_YELLOW, -1)
+            curses.init_pair(self.COLOR_HELP, curses.COLOR_WHITE, -1)
             curses.init_pair(self.COLOR_ERROR, curses.COLOR_RED, -1)
+            curses.init_pair(self.COLOR_SECTION, curses.COLOR_YELLOW, -1)
         except curses.error:
             pass
-        self.COLOR_IN_GRAPH = self.COLOR_GRAPH_FULL
-        self.COLOR_OUT_GRAPH = self.COLOR_GRAPH_FULL
-        self.COLOR_IN_LABEL = self.COLOR_LABEL
-        self.COLOR_OUT_LABEL = self.COLOR_LABEL
-        self._can_change_color = curses.can_change_color()
-        try:
-            if self._can_change_color and self.in_color_rgb:
-                red, green, blue = self.in_color_rgb
-                curses.init_color(20, red * 1000 // 255, green * 1000 // 255, blue * 1000 // 255)
-                curses.init_pair(11, 20, -1)
-                self.COLOR_IN_GRAPH = self.COLOR_IN_LABEL = 11
-            if self._can_change_color and self.out_color_rgb:
-                red, green, blue = self.out_color_rgb
-                curses.init_color(21, red * 1000 // 255, green * 1000 // 255, blue * 1000 // 255)
-                curses.init_pair(12, 21, -1)
-                self.COLOR_OUT_GRAPH = self.COLOR_OUT_LABEL = 12
-        except curses.error:
-            pass
+        # Use the xterm palette without mutating the terminal's global colors.
+        def direction(pair, rgb, default, ansi, ansi_name, palette_index):
+            color = palette_index if getattr(curses, "COLORS", 0) >= 256 else ansi
+            display = default if getattr(curses, "COLORS", 0) >= 256 else f"{ansi_name} (fallback)"
+            if rgb:
+                if getattr(curses, "COLORS", 0) >= 256:
+                    levels = (0, 95, 135, 175, 215, 255)
+                    r, g, b = (min(levels, key=lambda lv: abs(lv - v)) for v in rgb)
+                    color = 16 + 36 * levels.index(r) + 6 * levels.index(g) + levels.index(b)
+                    display = f"#{r:02x}{g:02x}{b:02x} (256-color)"
+                else:
+                    display = f"{ansi_name} (fallback)"
+            try:
+                curses.init_pair(pair, color, -1)
+                return pair, display
+            except curses.error:
+                try:
+                    curses.init_pair(pair, ansi, -1)
+                    return pair, f"{ansi_name} (fallback)"
+                except curses.error:
+                    return self.COLOR_GRAPH_FULL, "green (fallback)"
+
+        self.COLOR_IN_GRAPH, self.in_color_display = direction(11, self.in_color_rgb, "cyan", curses.COLOR_CYAN, "cyan", 45)
+        self.COLOR_OUT_GRAPH, self.out_color_display = direction(12, self.out_color_rgb, "gold", curses.COLOR_YELLOW, "yellow", 214)
+        self.COLOR_IN_LABEL = self.COLOR_IN_GRAPH
+        self.COLOR_OUT_LABEL = self.COLOR_OUT_GRAPH
         try:
             curses.curs_set(0)
         except curses.error:
@@ -119,7 +130,11 @@ class UI(PanelMixin, DebugMixin):
 
     def draw(self) -> None:
         """绘制整个界面"""
-        self.stdscr.erase()
+        if self.show_debug != self._last_debug:
+            self.stdscr.clear()
+            self._last_debug = self.show_debug
+        else:
+            self.stdscr.erase()
         max_y, max_x = self.stdscr.getmaxyx()
 
         if max_y < 10 or max_x < 40:
