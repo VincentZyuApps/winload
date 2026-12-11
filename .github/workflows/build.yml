@@ -108,8 +108,8 @@ jobs:
           elif has_trigger "build-release"; then
             BUILD=true
             RELEASE=true
-          # "[build-action]" = 仅构建
-          elif has_trigger "build-action"; then
+          # "[build-artifact]" = 仅构建产物（测试 + 跨平台构建）
+          elif has_trigger "build-artifact"; then
             BUILD=true
           fi
           TEST=$BUILD
@@ -203,9 +203,83 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30 # stable
 
+      - name: Verify Cargo.lock
+        working-directory: rust
+        run: |
+          cargo metadata --locked --format-version 1 > /dev/null || {
+            echo "::error::Cargo.lock is out of date; the Verify Cargo.lock job opens a refresh PR for build-tagged pushes."
+            exit 1
+          }
+
       - name: Test Rust implementation
         working-directory: rust
         run: cargo test --locked --no-default-features
+
+  # ── 校验 / 刷新 Cargo.lock ───────────────────────────────
+  lockfile:
+    name: Verify Cargo.lock
+    needs: check
+    if: needs.check.outputs.should_build == 'true' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30 # stable
+
+      - name: Verify Cargo.lock
+        id: verify
+        working-directory: rust
+        run: |
+          if cargo metadata --locked --format-version 1 > /dev/null 2>&1; then
+            echo "up_to_date=true" >> "$GITHUB_OUTPUT"
+            echo "✅ Cargo.lock is up to date"
+          else
+            echo "up_to_date=false" >> "$GITHUB_OUTPUT"
+            echo "⚠️ Cargo.lock is out of date; refreshing it"
+            cargo metadata --format-version 1 > /dev/null
+          fi
+
+      - name: Open or update Cargo.lock refresh PR
+        if: steps.verify.outputs.up_to_date == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.BOT_PR_TOKEN || github.token }}
+          BRANCH: ci/refresh-cargo-lock
+        run: |
+          set -euo pipefail
+          unexpected="$(git status --porcelain | grep -v '^ M rust/Cargo.lock$' || true)"
+          if [ -n "$unexpected" ]; then
+            echo "::error::Unexpected files changed while refreshing Cargo.lock:"
+            printf '%s\n' "$unexpected"
+            exit 1
+          fi
+          if git diff --quiet -- rust/Cargo.lock; then
+            echo "No lockfile diff after refresh; nothing to do"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add rust/Cargo.lock
+          git commit -m "chore: refresh Cargo.lock"
+          git push --force origin "$BRANCH"
+          body="Cargo.lock was out of date when ${GITHUB_SHA} was built. The Verify Cargo.lock job refreshed it with cargo metadata. Merge this PR, then re-run the build so it uses the updated lockfile. Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          existing="$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --title "chore: refresh Cargo.lock" --body "$body" || {
+              echo "::error::Could not update the lockfile PR. Check BOT_PR_TOKEN permissions or the repository Actions PR setting."
+              exit 1
+            }
+          else
+            gh pr create --base main --head "$BRANCH" --title "chore: refresh Cargo.lock" --body "$body" || {
+              echo "::error::Could not create the lockfile PR. Set BOT_PR_TOKEN (contents: write, pull-requests: write) or enable 'Allow GitHub Actions to create and approve pull requests' in repository Actions settings."
+              exit 1
+            }
+          fi
 
   # ── 同步代码到 Gitee ─────────────────────────────────────
   # 每次 push 都同步，与 check 并行运行

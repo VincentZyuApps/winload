@@ -10,23 +10,25 @@ The CI/CD pipeline is driven entirely by **bracketed commit tags**. Push to `mai
 
 ## 🔑 Keywords
 
-| Keyword in commit message | Build (8 platforms) | Tests | GitHub Release | Scoop | Homebrew | AUR | npm | PyPI | crates.io | Benchmark |
-|---------------------------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| `[build-action]` | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| `[build-release]` | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| `[build-publish]` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| `[publish-from-release]` | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| `[aur-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| `[npm-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
-| `[pypi-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
-| `[crates-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
-| `[run-benchmark]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Keyword in commit message | Build (8 platforms) | Tests | Cargo.lock | GitHub Release | Scoop | Homebrew | AUR | npm | PyPI | crates.io | Benchmark |
+|---------------------------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| `[build-artifact]` | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| `[build-release]` | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| `[build-publish]` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| `[publish-from-release]` | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| `[aur-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| `[npm-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| `[pypi-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
+| `[crates-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
+| `[run-benchmark]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 
 > **Trigger format:** Only complete bracketed tags such as `[build-release]` trigger CI. Bare keywords, parenthesized keywords, and lookalike tags do not trigger it; combine tasks as separate tags, for example `[build-publish] [pypi-publish]`.
 
 > **Note:** `[publish-from-release]` publishes to Scoop, Homebrew, AUR, and npm from an existing GitHub Release without rebuilding. `[aur-publish]` only updates AUR; `[npm-publish]` only publishes to npmjs and GitHub Packages. `[build-publish]` runs the full build, Release, Scoop, Homebrew, AUR, and npm pipeline.
 
-> **Note:** Pull Requests read their latest head commit. Only `[build-action]`, `[build-release]`, and `[build-publish]` trigger the build and Tests; PRs never release, publish, or run benchmarks.
+> **Note:** Build-tagged pushes also verify `Cargo.lock` with `cargo metadata --locked`. If it is stale, the `Verify Cargo.lock` job refreshes it and opens or updates the `ci/refresh-cargo-lock` PR; it never pushes to `main`. Pull Requests only verify, never write.
+
+> **Note:** Pull Requests read their latest head commit. Only `[build-artifact]`, `[build-release]`, and `[build-publish]` trigger the build and Tests; PRs never release, publish, or run benchmarks.
 
 > **Release preparation:** After changing the Rust package version or dependencies, run the following commands from the directory containing the `winload` repository to update and verify `Cargo.lock`.
 
@@ -44,7 +46,7 @@ git diff HEAD --stat
 git diff HEAD -- rust/Cargo.lock
 ```
 
-> **Note:** Review the lockfile diff first, then stage `rust/Cargo.lock` together with the other changes before committing and pushing.
+> **Note:** Review the lockfile diff first, then stage `rust/Cargo.lock` together with the other changes before committing and pushing. If this step is skipped, CI opens a refresh PR instead of committing to `main`.
 
 > **CI behavior:** README source-tree drift creates a warning but does not block build or publish jobs; generator validation errors and unintended file changes still fail CI.
 
@@ -56,7 +58,7 @@ git diff HEAD -- rust/Cargo.lock
 # ============================================================
 
 # Build and test, verify compilation across all platforms
-git commit --allow-empty -m "ci: test cross-compile [build-action]"
+git commit --allow-empty -m "ci: test cross-compile [build-artifact]"
 
 # Run benchmark only
 git commit --allow-empty -m "test: verify performance [run-benchmark]"
@@ -166,6 +168,10 @@ check ──┬─→ build ──┐
   ├─→ sync-gitee-code (parallel with check, every push)
   │    Mirror all branches/tags to Gitee via hub-mirror-action
   │
+  ├─→ lockfile (build tags only)
+  │    Verify Cargo.lock with cargo metadata --locked
+  │    Stale lockfile → open/update ci/refresh-cargo-lock PR
+  │
   ├─→ benchmark (independent, triggered by '[run-benchmark]')
   │    Run benchmark/benchmark.sh
   │    Commit & Push docs/benchmark/benchmark.svg
@@ -199,6 +205,11 @@ flowchart TB
 
     subgraph quality["quality"]
         T1[Run Python, README, and Rust tests]
+    end
+
+    subgraph lockfile["lockfile"]
+        L1[Verify Cargo.lock]
+        L2[Open/update refresh PR]
     end
     
     subgraph release["release"]
@@ -256,6 +267,8 @@ flowchart TB
     C1 -."every push".-> SC1
     C2 --"build tags"--> B1
     C2 --"build tags"--> T1
+    C2 --"build tags"--> L1
+    L1 -.-> L2
     C2 --"[run-benchmark]"--> BM1
     C2 --> PY1
     BM1 --> BM2
@@ -430,3 +443,6 @@ The version is automatically extracted from `rust/Cargo.toml` (Rust) or `python/
 | `CARGO_REGISTRY_TOKEN` | crates.io API token | Publish to crates.io |
 | `GITEE_PRIVATE_KEY` | SSH private key for Gitee | Mirror code to Gitee |
 | `GITEE_TOKEN` | Gitee Personal Access Token | Create Gitee releases |
+| `BOT_PR_TOKEN` | Fine-grained PAT with `contents: write` and `pull-requests: write` (optional) | Open the Cargo.lock refresh PR |
+
+> **Note:** The `Verify Cargo.lock` job uses `secrets.BOT_PR_TOKEN` when set and falls back to the default `GITHUB_TOKEN`. The fallback only works after enabling **Allow GitHub Actions to create and approve pull requests** in repository Actions settings; PRs created with `GITHUB_TOKEN` do not trigger `pull_request` workflows.

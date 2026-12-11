@@ -10,23 +10,25 @@ CI/CD 流程完全由 **commit 資訊中的方括號標籤** 驅動。推送至 
 
 ## 🔑 關鍵字
 
-| Commit 資訊中的關鍵字 | 建置（8 平台） | 測試 | GitHub Release | Scoop | Homebrew | AUR | npm | PyPI | crates.io | 基準測試 (Benchmark) |
-|----------------------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| `[build-action]` | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| `[build-release]` | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| `[build-publish]` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| `[publish-from-release]` | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| `[aur-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| `[npm-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
-| `[pypi-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
-| `[crates-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
-| `[run-benchmark]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Commit 資訊中的關鍵字 | 建置（8 平台） | 測試 | Cargo.lock | GitHub Release | Scoop | Homebrew | AUR | npm | PyPI | crates.io | 基準測試 (Benchmark) |
+|----------------------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| `[build-artifact]` | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| `[build-release]` | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| `[build-publish]` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| `[publish-from-release]` | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| `[aur-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| `[npm-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| `[pypi-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ |
+| `[crates-publish]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
+| `[run-benchmark]` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 
 > **觸發格式：** 只有完整的方括號標籤（如 `[build-release]`）才會觸發 CI。裸關鍵字、圓括號關鍵字和相近標籤均不生效；組合任務請分別使用標籤，例如 `[build-publish] [pypi-publish]`。
 
 > **說明:** `[publish-from-release]` 從既有的 GitHub Release 發佈至 Scoop、Homebrew、AUR 和 npm，不會重新建置。`[aur-publish]` 只更新 AUR；`[npm-publish]` 只發佈至 npmjs 和 GitHub Packages。`[build-publish]` 會執行建置、Release、Scoop、Homebrew、AUR 和 npm 的完整流程。
 
-> **說明:** Pull Request 會讀取最新 head commit。只有 `[build-action]`、`[build-release]` 與 `[build-publish]` 會觸發建置和測試；PR 永遠不會建立 Release、發佈套件或運行基準測試。
+> **說明：** 建置類標籤的 push 還會用 `cargo metadata --locked` 驗證 `Cargo.lock`。若鎖定檔過期，`Verify Cargo.lock` 工作會重新整理它並建立或更新 `ci/refresh-cargo-lock` PR，絕不會直接 push 到 `main`；Pull Request 只做驗證，絕不寫回。
+
+> **說明:** Pull Request 會讀取最新 head commit。只有 `[build-artifact]`、`[build-release]` 與 `[build-publish]` 會觸發建置和測試；PR 永遠不會建立 Release、發佈套件或運行基準測試。
 
 > **發佈前檢查：** 修改 Rust 套件版本或相依套件後，請從包含 `winload` 儲存庫的目錄執行以下命令，以更新並驗證 `Cargo.lock`。
 
@@ -44,7 +46,7 @@ git diff HEAD --stat
 git diff HEAD -- rust/Cargo.lock
 ```
 
-> **說明：** 請先檢查鎖定檔差異，確認無誤後再將 `rust/Cargo.lock` 與其他變更一起暫存、提交並推送。
+> **說明：** 請先檢查鎖定檔差異，確認無誤後再將 `rust/Cargo.lock` 與其他變更一起暫存、提交並推送。若略過此步驟，CI 會建立重新整理 PR，而不是直接提交到 `main`。
 
 > **CI 行為：** README 原始碼目錄樹過期只會產生警告，不會阻斷建置或發布工作；產生器驗證錯誤和意外修改檔案仍會使 CI 失敗。
 
@@ -56,7 +58,7 @@ git diff HEAD -- rust/Cargo.lock
 # ============================================================
 
 # 建置並測試，驗證所有平台的編譯
-git commit --allow-empty -m "ci: test cross-compile [build-action]"
+git commit --allow-empty -m "ci: test cross-compile [build-artifact]"
 
 # 僅運行基準測試
 git commit --allow-empty -m "test: verify performance [run-benchmark]"
@@ -166,6 +168,10 @@ check ──┬─→ build ──┐
   ├─→ sync-gitee-code（與 check 並行，每次 push 觸發）
   │    透過 hub-mirror-action 鏡像所有分支/標籤至 Gitee
   │
+  ├─→ lockfile（僅建置類標籤觸發）
+  │    用 cargo metadata --locked 驗證 Cargo.lock
+  │    鎖定檔過期 → 建立/更新 ci/refresh-cargo-lock PR
+  │
   ├─→ benchmark（獨立運行，'[run-benchmark]' 觸發）
   │    運行 benchmark/benchmark.sh
   │    提交並推送 docs/benchmark/benchmark.svg
@@ -199,6 +205,11 @@ flowchart TB
 
     subgraph quality["quality"]
         T1[運行 Python、README 與 Rust 測試]
+    end
+
+    subgraph lockfile["lockfile"]
+        L1[驗證 Cargo.lock]
+        L2[建立/更新刷新 PR]
     end
     
     subgraph release["release"]
@@ -256,6 +267,8 @@ flowchart TB
     C1 -."每次 push".-> SC1
     C2 --"建置類標籤"--> B1
     C2 --"建置類標籤"--> T1
+    C2 --"建置類標籤"--> L1
+    L1 -.-> L2
     C2 --"[run-benchmark]"--> BM1
     C2 --> PY1
     BM1 --> BM2
@@ -430,3 +443,6 @@ flowchart TB
 | `CARGO_REGISTRY_TOKEN` | crates.io API Token | 發佈至 crates.io |
 | `GITEE_PRIVATE_KEY` | Gitee SSH 私密金鑰 | 鏡像程式碼至 Gitee |
 | `GITEE_TOKEN` | Gitee 個人存取權杖 | 建立 Gitee releases |
+| `BOT_PR_TOKEN` | 細緻度 PAT，需 `contents: write` 與 `pull-requests: write`（選用） | 建立 Cargo.lock 刷新 PR |
+
+> **說明：** `Verify Cargo.lock` 工作優先使用 `secrets.BOT_PR_TOKEN`，未設定時回退至預設 `GITHUB_TOKEN`。回退方式需要先在儲存庫 Actions 設定中啟用 **Allow GitHub Actions to create and approve pull requests**；用 `GITHUB_TOKEN` 建立的 PR 不會觸發 `pull_request` 工作流程。

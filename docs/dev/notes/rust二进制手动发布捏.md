@@ -24,7 +24,7 @@ grep '^version' rust/Cargo.toml
 python3 scripts/build_rust_bin.py
 
 # 方式 B: GitHub Actions 构建
-# commit message 包含 "build-action"（仅构建） 或 "build-release"（构建+发布Release）
+# commit message 包含 "build-artifact"（仅构建） 或 "build-release"（构建+发布Release）
 ```
 
 ### 3. 验证构建产物

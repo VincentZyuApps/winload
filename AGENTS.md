@@ -19,7 +19,7 @@
 ## 版本与发布
 
 - Python `pyproject.toml`、Rust `Cargo.toml`、`Cargo.lock` 和 Python 入口版本断言必须保持同一版本。
-- 版本升级后运行 `cargo metadata --format-version 1 > /dev/null` 更新锁文件，再执行 locked 检查。
+- 版本升级后必须刷新 `Cargo.lock`，两种方式任选其一：本地运行 `cargo metadata --format-version 1 > /dev/null` 后执行 locked 检查；或推送带 `[build-artifact]` 的提交，由 `Verify Cargo.lock` 任务校验，锁文件过期时会创建/更新 `ci/refresh-cargo-lock` PR（不会直接写 `main`），合并后重新触发构建。
 - changelog 直接记录本地当前最新版本和实际日期；不要创建或保留版本级 `Unreleased` 条目。
 - 发布触发词和发布路由以 `.github/workflows/build.yml` 为准；修改工作流时同步三份 `build*.md`，保持语义、格式和总行数一致。
 
@@ -34,7 +34,9 @@ uv pip install --python .venv/bin/python -e ./python
 .venv/bin/python -m unittest discover -s test/readme
 ```
 
-版本升级或 Rust 依赖变更前，按以下顺序更新、检查并审阅生成 README：
+版本升级或 Rust 依赖变更时，本地校验是可选的（需要 cargo）；也可以交给 CI：提交带 `[build-artifact]` 的改动后，`Verify Cargo.lock` 任务会用 `cargo metadata --locked` 校验，过期则自动创建/更新 `ci/refresh-cargo-lock` PR。自动 PR 需要配置 `BOT_PR_TOKEN`（`contents: write` + `pull-requests: write`），或在仓库 Actions 设置中允许 GitHub Actions 创建 PR。
+
+本地校验与 README 生成仍可手动执行：
 
 ```bash
 cd rust
