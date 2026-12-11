@@ -11,6 +11,7 @@ pub(super) fn t(key: &str) -> &'static str {
         "help_device" => "Default device name (partial match)",
         "help_title" => "Override header title: no value shows winload <version>; empty string keeps default device header",
         "help_title_align" => "Title alignment: left, center, right",
+        "help_term_title" => "Update the terminal title: off, static (winload <version> or --title), dynamic (device and live speeds)",
         "help_debug_info" => "Print debug info about network interfaces and exit",
         "help_emoji" => "Enable emoji decorations in help, TUI, and output",
         "help_unicode" => "Use Unicode block characters for the classic graph only (█▓░· instead of #|..)",

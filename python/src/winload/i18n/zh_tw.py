@@ -21,6 +21,11 @@ STRINGS = {
         "- right:  Align title to the right\n\n"
         "[預設: center]"
     ),
+    "help_term_title": (
+        "自動更新終端標題：off、static（winload <版本號> 或 --title）、"
+        "dynamic（網路卡名稱和即時速率）\n\n"
+        "[預設: dynamic]"
+    ),
     "help_emoji": "在說明、TUI 和輸出中啟用 emoji 裝飾",
     "help_unit": (
         "顯示單位：bit（預設）或 byte\n\n"

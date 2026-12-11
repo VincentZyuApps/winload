@@ -11,6 +11,7 @@ pub(super) fn t(key: &str) -> &'static str {
         "help_device" => "默认网卡名称（支持部分匹配）",
         "help_title" => "覆盖顶部标题：不带值时显示 winload <版本号>；空字符串保持默认设备标题",
         "help_title_align" => "标题对齐方式：left、center、right",
+        "help_term_title" => "自动更新终端标题：off、static（winload <版本号> 或 --title）、dynamic（网卡名称和实时速率）",
         "help_debug_info" => "打印网卡调试信息并退出",
         "help_emoji" => "在帮助、TUI 和输出中启用 emoji 装饰",
         "help_unicode" => "仅为 classic 图形使用 Unicode 块字符（█▓░· 代替 #|..）",

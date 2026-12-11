@@ -10,7 +10,7 @@ from winload.cli import (
     parse_max_value,
     resolve_title,
 )
-from winload.config import BarStyle, MaxMode, TitleAlign, Unit
+from winload.config import BarStyle, MaxMode, TerminalTitleMode, TitleAlign, Unit
 
 
 class CliTests(unittest.TestCase):
@@ -21,6 +21,13 @@ class CliTests(unittest.TestCase):
         self.assertEqual(config.bar_style, BarStyle.PLAIN)
         self.assertEqual(config.title_align, TitleAlign.CENTER)
         self.assertEqual(config.max_mode, MaxMode.SMART)
+        self.assertEqual(config.terminal_title, TerminalTitleMode.DYNAMIC)
+
+    def test_terminal_title_mode_is_parsed(self):
+        self.assertEqual(
+            parse_args(["--term-title", "off"]).terminal_title,
+            TerminalTitleMode.OFF,
+        )
 
     def test_fixed_scale_and_color_are_normalized(self):
         config = parse_args([

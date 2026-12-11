@@ -30,6 +30,12 @@ class TitleAlign(StringEnum):
     RIGHT = "right"
 
 
+class TerminalTitleMode(StringEnum):
+    OFF = "off"
+    STATIC = "static"
+    DYNAMIC = "dynamic"
+
+
 class MaxMode(StringEnum):
     SMART = "smart"
     LEGACY = "legacy"
@@ -56,6 +62,7 @@ class RunConfig:
     device: Optional[str] = None
     title: Optional[str] = None
     title_align: TitleAlign = TitleAlign.CENTER
+    terminal_title: TerminalTitleMode = TerminalTitleMode.DYNAMIC
     debug_info: bool = False
     emoji: bool = False
     unicode: bool = False

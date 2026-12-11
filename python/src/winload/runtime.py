@@ -35,28 +35,34 @@ def main_loop(stdscr: "curses.window", config: RunConfig) -> None:
     """Run collection, input handling, and rendering until quit."""
     import curses
 
+    from .terminal_title import TerminalTitle
     from .ui import UI
 
     collector = Collector(use_netlink=config.netlink)
     app = App(collector, config)
     ui = UI(stdscr, app)
+    title = TerminalTitle(config)
     stdscr.nodelay(True)
     stdscr.timeout(100)
     refresh_interval_sec = config.interval / 1000.0
     last_update = 0.0
-    while True:
-        now = time.time()
-        try:
-            key = stdscr.getch()
-            if key != -1 and not app.handle_action(map_key(key)):
-                break
-        except curses.error:
-            pass
-        if now - last_update >= refresh_interval_sec:
-            app.update()
-            ui.draw()
-            curses.doupdate()
-            last_update = now
+    try:
+        while True:
+            now = time.time()
+            try:
+                key = stdscr.getch()
+                if key != -1 and not app.handle_action(map_key(key)):
+                    break
+            except curses.error:
+                pass
+            if now - last_update >= refresh_interval_sec:
+                app.update()
+                ui.draw()
+                curses.doupdate()
+                title.update(app, now)
+                last_update = now
+    finally:
+        title.restore()
 
 
 def run(config: RunConfig) -> None:

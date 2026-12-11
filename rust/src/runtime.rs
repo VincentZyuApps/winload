@@ -8,14 +8,27 @@ use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
 use crate::app::App;
 use crate::config::RunConfig;
 use crate::loopback::{self, LoopbackCounters, LoopbackMode};
+use crate::terminal_title::TerminalTitle;
 use crate::ui;
 
 pub fn run(terminal: &mut ratatui::DefaultTerminal, config: RunConfig) -> io::Result<String> {
+    let mut title = TerminalTitle::new(&config);
+    let result = run_loop(terminal, config, &mut title);
+    title.restore();
+    result
+}
+
+fn run_loop(
+    terminal: &mut ratatui::DefaultTerminal,
+    config: RunConfig,
+    title: &mut TerminalTitle,
+) -> io::Result<String> {
     let tick_rate = Duration::from_millis(config.interval);
     let mut app = App::new(config);
     start_loopback(&mut app)?;
     let mut last_tick = Instant::now();
     app.update();
+    title.update(&app);
 
     loop {
         terminal.draw(|frame| ui::draw(frame, &mut app))?;
@@ -34,6 +47,7 @@ pub fn run(terminal: &mut ratatui::DefaultTerminal, config: RunConfig) -> io::Re
             app.update();
             last_tick = Instant::now();
         }
+        title.update(&app);
     }
 }
 

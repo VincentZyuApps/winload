@@ -17,6 +17,7 @@ The project ships two implementations:
 
 ## Version Index 🧭
 
+- [v0.2.5-beta.3](#v025-beta3---2026-12-11-) 🧪
 - [v0.2.4-beta.2](#v024-beta2---2026-12-10-) 🧪
 - [v0.2.4-beta.1](#v024-beta1---2026-12-09-) 🧪
 - [v0.2.3](#v023---2026-12-01-) ✅
@@ -47,6 +48,16 @@ The project ships two implementations:
 - [v0.1.1-beta.1](#v011-beta1---2026-02-10-) 🛠️
 - [v0.1.0](#v010---2026-02-09-) 🌱
 - [Initial Development](#initial-development---2026-02-08-to-2026-02-09-) 🧪
+
+## [v0.2.5-beta.3] - 2026-12-11 🧪
+
+### Release Focus 🎯
+
+- 🏷️ Adds terminal window/tab titles to both editions: `--term-title dynamic` (default, device and live speeds), `static` (`winload <version>` or `--title`), and `off`.
+- 🪟 Uses `SetConsoleTitleW` on Windows (Windows Terminal and conhost) and OSC 0 on Linux, macOS, and SSH; GNU Screen automatically gets an ASCII-safe title.
+- 🧼 Sanitizes title text, truncates it to 160 characters, throttles updates to once per second, and clears the title on POSIX exit.
+- 📚 Adds English, Simplified Chinese, and Traditional Chinese terminal-title documentation with a live test matrix, linked from every README.
+- 🔖 Bumps the Python package, Rust crate, and CLI version output to `0.2.5-beta.3`.
 
 ## [v0.2.4-beta.2] - 2026-12-10 🧪
 

@@ -11,6 +11,7 @@ from .config import (
     MaxMode,
     RgbColor,
     RunConfig,
+    TerminalTitleMode,
     TitleAlign,
     Unit,
     requested_sample_capacity,
@@ -135,6 +136,9 @@ def build_parser(argv: Optional[Sequence[str]] = None) -> WinloadArgumentParser:
     parser.add_argument("--title-align", choices=[item.value for item in TitleAlign],
                         default=TitleAlign.CENTER.value, metavar="TITLE_ALIGN",
                         help=help_text("help_title_align"))
+    parser.add_argument("--term-title", choices=[item.value for item in TerminalTitleMode],
+                        default=TerminalTitleMode.DYNAMIC.value, metavar="MODE",
+                        help=help_text("help_term_title"))
     parser.add_argument("--debug-info", action="store_true", help=help_text("help_debug_info"))
     parser.add_argument("-e", "--emoji", action="store_true", help=help_text("help_emoji"))
     parser.add_argument("-U", "--unicode", action="store_true", help=help_text("help_unicode"))
@@ -210,6 +214,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> RunConfig:
     return RunConfig(
         interval=args.interval, average=args.average, device=args.device,
         title=resolve_title(args.title), title_align=TitleAlign(args.title_align),
+        terminal_title=TerminalTitleMode(args.term_title),
         debug_info=args.debug_info, emoji=args.emoji, unicode=args.unicode,
         unit=Unit(args.unit), bar_style=BarStyle(args.bar_style), in_color=args.in_color,
         out_color=args.out_color, max_mode=MaxMode(args.max_mode),

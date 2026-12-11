@@ -41,6 +41,14 @@ pub enum MaxMode {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, clap::ValueEnum)]
+pub enum TerminalTitleMode {
+    Off,
+    Static,
+    #[default]
+    Dynamic,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, clap::ValueEnum)]
 pub enum GraphStyle {
     #[default]
     Classic,
@@ -101,6 +109,7 @@ pub struct RunConfig {
     pub device: Option<String>,
     pub title: Option<String>,
     pub title_align: TitleAlign,
+    pub terminal_title: TerminalTitleMode,
     pub emoji: bool,
     pub unicode: bool,
     pub unit: Unit,

@@ -13,6 +13,7 @@ mod loopback;
 mod netlink;
 mod runtime;
 mod stats;
+mod terminal_title;
 mod ui;
 
 use std::io;

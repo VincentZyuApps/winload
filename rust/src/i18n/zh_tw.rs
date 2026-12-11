@@ -11,6 +11,7 @@ pub(super) fn t(key: &str) -> &'static str {
         "help_device" => "預設網路卡名稱（支援部分匹配）",
         "help_title" => "覆蓋頂部標題：不帶值時顯示 winload <版本號>；空字串保持預設裝置標題",
         "help_title_align" => "標題對齊方式：left、center、right",
+        "help_term_title" => "自動更新終端標題：off、static（winload <版本號> 或 --title）、dynamic（網路卡名稱和即時速率）",
         "help_debug_info" => "列印網路卡除錯資訊並退出",
         "help_emoji" => "在說明、TUI 和輸出中啟用 emoji 裝飾",
         "help_unicode" => "僅為 classic 圖形使用 Unicode 區塊字元（█▓░· 取代 #|..）",

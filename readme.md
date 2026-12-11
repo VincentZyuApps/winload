@@ -206,6 +206,7 @@ winload              # Monitor all active network interfaces
 winload -t 200       # Set refresh interval to 200ms
 winload -d "Wi-Fi"   # Start with a specific device
 winload --title "My Monitor" # Use a custom header title
+winload --term-title dynamic  # Show device and live speeds in the terminal title (default)
 winload -e           # Enable emoji decorations 🎉
 winload --max-mode smart --max-half-life 10 # Smooth adaptive Y-axis (default)
 winload --max-mode legacy # nload-style visible-history scaling
@@ -230,6 +231,7 @@ The Rust edition includes every user-facing Python control, including `C`, `Page
 | `-a`, `--average <SEC>` | Average calculation window in seconds | `300` |
 | `-d`, `--device <NAME>` | Default device name (partial match) | — |
 | `--title [TITLE]` | Add a title line above device header: no value shows `winload <version>`; empty string (or omitted) shows only the default device header | — |
+| `--term-title <MODE>` | Terminal window/tab title: `off`, `static` (`winload <version>` or `--title`), or `dynamic` (device and live speeds) | `dynamic` |
 | `-e`, `--emoji` | Enable emoji decorations in TUI 🎉 | off |
 | `-U`, `--unicode` | Use Unicode block characters for the `classic` graph (█▓░·) | off |
 | `--graph-style <STYLE>` | **[Rust Only]** Graph style: `classic`, `line`, `scatter`, or `bar` | `classic` |
@@ -311,6 +313,20 @@ winload --netlink
 >
 > 📖 For a deep dive into Linux/Android network statistics collection, see [docs/linux_android_netlink.md](docs/linux_android_netlink.md)
 
+## 🏷️ Terminal Title (Window / Tab)
+
+winload can mirror the current device and live rates into the terminal window or tab title:
+
+```bash
+winload                     # dynamic title (default): winload · <device> · ↓ rate · ↑ rate
+winload --term-title static # static: winload <version> or --title text
+winload --term-title off    # never modify the terminal title
+```
+
+**Windows** uses `SetConsoleTitleW`, so Windows Terminal and conhost both work. **Linux / macOS / SSH** use OSC 0, supported by GNOME Terminal, Konsole, xterm, Alacritty, kitty, WezTerm, Terminal.app, and iTerm2. GNU Screen automatically falls back to an ASCII title. Updates are throttled to once per second.
+
+> 📖 Supported environments, known terminal-side limitations, and the live test matrix: [docs/terminal_title.md](docs/terminal_title.md)
+
 ## 🖼️ Previews
 #### Python Edition Preview
 ![docs/images/preview-py.png](docs/images/preview-py.png)
@@ -361,9 +377,9 @@ python/
 │   └── winload/
 │       ├── i18n/
 │       │   ├── __init__.py // 32 lines | Selects the active language and exposes stable translation helpers.
-│       │   ├── en_us.py // 158 lines | Stores the English localization catalog.
-│       │   ├── zh_cn.py // 158 lines | Stores the Simplified Chinese localization catalog.
-│       │   └── zh_tw.py // 158 lines | Stores the Traditional Chinese localization catalog.
+│       │   ├── en_us.py // 163 lines | Stores the English localization catalog.
+│       │   ├── zh_cn.py // 163 lines | Stores the Simplified Chinese localization catalog.
+│       │   └── zh_tw.py // 163 lines | Stores the Traditional Chinese localization catalog.
 │       ├── ui/
 │       │   ├── __init__.py // 286 lines | Coordinates curses layout, colors, application state, and public UI access.
 │       │   ├── debug.py // 140 lines | Draws the interactive F3 diagnostics overlay.
@@ -371,41 +387,43 @@ python/
 │       ├── __init__.py // 2 lines | 📦 Marks the Python package and exposes package-level metadata.
 │       ├── __main__.py // 6 lines | ▶️ Runs the Python CLI entry point when invoked with python -m winload.
 │       ├── app.py // 143 lines | Owns mutable application state, traffic updates, and device navigation.
-│       ├── cli.py // 219 lines | Builds, localizes, parses, and validates the Python command-line interface.
+│       ├── cli.py // 224 lines | Builds, localizes, parses, and validates the Python command-line interface.
 │       ├── collector.py // 121 lines | 📡 Collects network interface counters with psutil or the optional Netlink backend.
-│       ├── config.py // 73 lines | Defines immutable, strongly typed runtime configuration for the Python application.
+│       ├── config.py // 80 lines | Defines immutable, strongly typed runtime configuration for the Python application.
 │       ├── diagnostics.py // 163 lines | Reports version, build, system, and network-interface diagnostic information.
 │       ├── emoji.py // 48 lines | ✨ Decorates CLI-facing labels with optional emoji icons.
 │       ├── graph.py // 108 lines | 📊 Renders incoming and outgoing traffic graphs for terminal display.
 │       ├── main.py // 46 lines | Wires the Python CLI to diagnostics or the interactive terminal runtime.
 │       ├── netlink.py // 120 lines | 🔗 Reads Linux and Android network counters directly through RTNETLINK.
-│       ├── runtime.py // 66 lines | Manages the curses lifecycle, input mapping, refresh cadence, and UI rendering loop.
-│       └── stats.py // 208 lines | 📈 Calculates rolling traffic rates, totals, and adaptive graph scale values.
+│       ├── runtime.py // 72 lines | Manages the curses lifecycle, input mapping, refresh cadence, and UI rendering loop.
+│       ├── stats.py // 208 lines | 📈 Calculates rolling traffic rates, totals, and adaptive graph scale values.
+│       └── terminal_title.py // 162 lines | Updates the terminal window/tab title with sanitized, platform-specific output.
 └── _build_info.py // 73 lines | 🧾 Resolves source or packaged Git metadata for Python version output.
 
 rust/
 ├── src/
 │   ├── i18n/
-│   │   ├── en_us.rs // 131 lines | Provides the complete English localization catalog.
+│   │   ├── en_us.rs // 132 lines | Provides the complete English localization catalog.
 │   │   ├── mod.rs // 54 lines | 🌐 Provides localized UI, help, and debug strings for supported languages.
-│   │   ├── zh_cn.rs // 131 lines | Provides the complete Simplified Chinese localization catalog.
-│   │   └── zh_tw.rs // 131 lines | Provides the complete Traditional Chinese localization catalog.
+│   │   ├── zh_cn.rs // 132 lines | Provides the complete Simplified Chinese localization catalog.
+│   │   └── zh_tw.rs // 132 lines | Provides the complete Traditional Chinese localization catalog.
 │   ├── ui/
 │   │   ├── debug.rs // 171 lines | Draws the F3 runtime diagnostics overlay.
 │   │   ├── mod.rs // 293 lines | Coordinates the ratatui layout, header, help bar, panels, and debug overlay.
 │   │   └── panels.rs // 489 lines | Draws traffic histories in classic, line, scatter, and bar styles with optional axes.
 │   ├── app.rs // 196 lines | Owns mutable application state, traffic collection, and device navigation.
-│   ├── cli.rs // 434 lines | Parses localized command-line arguments and produces a validated RunConfig.
+│   ├── cli.rs // 438 lines | Parses localized command-line arguments and produces a validated RunConfig.
 │   ├── collector.rs // 238 lines | 📡 Collects network interface counters and prepares traffic snapshots for the TUI.
-│   ├── config.rs // 194 lines | Defines validated, strongly typed runtime configuration shared by the Rust modules.
+│   ├── config.rs // 203 lines | Defines validated, strongly typed runtime configuration shared by the Rust modules.
 │   ├── diagnostics.rs // 45 lines | Prints build, platform, and network-interface diagnostics outside the TUI.
 │   ├── emoji.rs // 50 lines | ✨ Decorates CLI-facing labels with optional emoji icons.
 │   ├── graph.rs // 279 lines | 📊 Renders incoming and outgoing traffic graphs for terminal display.
 │   ├── loopback.rs // 265 lines | 🪟 Captures and counts Windows loopback traffic through Npcap when enabled.
-│   ├── main.rs // 42 lines | Boots the Rust application and dispatches CLI actions to focused modules.
+│   ├── main.rs // 43 lines | Boots the Rust application and dispatches CLI actions to focused modules.
 │   ├── netlink.rs // 231 lines | 🔗 Reads Linux and Android network counters directly through RTNETLINK.
-│   ├── runtime.rs // 144 lines | Runs the terminal lifecycle, refresh loop, and semantic keyboard controls.
-│   └── stats.rs // 244 lines | 📈 Calculates rolling traffic rates, totals, and adaptive graph scale values.
+│   ├── runtime.rs // 158 lines | Runs the terminal lifecycle, refresh loop, and semantic keyboard controls.
+│   ├── stats.rs // 244 lines | 📈 Calculates rolling traffic rates, totals, and adaptive graph scale values.
+│   └── terminal_title.rs // 240 lines | Emits sanitized window/tab titles through crossterm on every platform.
 └── _build_info.rs // 51 lines | 🧾 Injects Git metadata and configures platform-specific linker behavior.
 ```
 <!-- winload-source-tree:end -->

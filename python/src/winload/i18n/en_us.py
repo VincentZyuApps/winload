@@ -21,6 +21,11 @@ STRINGS = {
         "- right:  Align title to the right\n\n"
         "[default: center]"
     ),
+    "help_term_title": (
+        "Update the terminal title: off, static (winload <version> or --title), "
+        "dynamic (device and live speeds)\n\n"
+        "[default: dynamic]"
+    ),
     "help_emoji": "Enable emoji decorations in help, TUI, and output",
     "help_unit": (
         "Display unit: bit (default) or byte\n\n"

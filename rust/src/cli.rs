@@ -5,7 +5,7 @@ use ratatui::style::Color;
 
 use crate::config::{
     parse_hex_color, parse_max_value, parse_x_axis, BarStyle, GraphStyle, MaxMode, RunConfig,
-    TitleAlign, Unit, XAxis, YAxis,
+    TerminalTitleMode, TitleAlign, Unit, XAxis, YAxis,
 };
 use crate::emoji;
 use crate::i18n::{set_lang, t, Lang};
@@ -23,6 +23,8 @@ pub struct Args {
     title: Option<Option<String>>,
     #[arg(long = "title-align", value_enum, default_value = "center")]
     title_align: TitleAlign,
+    #[arg(long = "term-title", value_enum, default_value = "dynamic")]
+    terminal_title: TerminalTitleMode,
     #[arg(long = "debug-info")]
     pub debug_info: bool,
     #[arg(short = 'e', long = "emoji")]
@@ -146,6 +148,7 @@ fn translated_command(emoji_enabled: bool) -> clap::Command {
         ("device", "help_device"),
         ("title", "help_title"),
         ("title_align", "help_title_align"),
+        ("terminal_title", "help_term_title"),
         ("debug_info", "help_debug_info"),
         ("emoji", "help_emoji"),
         ("unicode", "help_unicode"),
@@ -238,6 +241,7 @@ impl Args {
             device: self.device,
             title,
             title_align: self.title_align,
+            terminal_title: self.terminal_title,
             emoji: self.emoji,
             unicode: self.unicode,
             unit: self.unit,

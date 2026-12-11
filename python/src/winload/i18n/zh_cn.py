@@ -21,6 +21,11 @@ STRINGS = {
         "- right:  Align title to the right\n\n"
         "[默认: center]"
     ),
+    "help_term_title": (
+        "自动更新终端标题：off、static（winload <版本号> 或 --title）、"
+        "dynamic（网卡名称和实时速率）\n\n"
+        "[默认: dynamic]"
+    ),
     "help_emoji": "在帮助、TUI 和输出中启用 emoji 装饰",
     "help_unit": (
         "显示单位：bit（默认）或 byte\n\n"
