@@ -234,7 +234,7 @@ mod tests {
         let title = format_dynamic_title("eth0", "192.168.1.2", 415_000.0, 1_140_000.0, Unit::Bit);
         assert_eq!(
             title,
-            "winload · eth0 (192.168.1.2) · ↓ 3.17 Mbit/s · ↑ 8.70 Mbit/s"
+            "winload · eth0 (192.168.1.2) · ↓ 3.17 MBit/s · ↑ 8.70 MBit/s"
         );
     }
 }
