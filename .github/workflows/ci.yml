@@ -1523,7 +1523,7 @@ jobs:
               fi
               printf '%s\n' "$publish_output" >&2
               if [[ "$publish_output" =~ E(401|403|404) ]]; then
-                echo "::error::${package_name}: npm publish denied. Check its Trusted Publisher (${GITHUB_REPOSITORY}, build.yml, no environment, npm publish allowed) and any configured NPM_TOKEN fallback."
+                echo "::error::${package_name}: npm publish denied. Check its Trusted Publisher (${GITHUB_REPOSITORY}, ci.yml, no environment, npm publish allowed) and any configured NPM_TOKEN fallback."
                 return 1
               fi
 
@@ -1636,7 +1636,7 @@ jobs:
               fi
               printf '%s\n' "$publish_output" >&2
               if [[ "$publish_output" =~ E(401|403|404) ]]; then
-                echo "::error::${package_name}: npm publish denied. Check its Trusted Publisher (${GITHUB_REPOSITORY}, build.yml, no environment, npm publish allowed) and any configured NPM_TOKEN fallback."
+                echo "::error::${package_name}: npm publish denied. Check its Trusted Publisher (${GITHUB_REPOSITORY}, ci.yml, no environment, npm publish allowed) and any configured NPM_TOKEN fallback."
                 return 1
               fi
               if npm view "${package_name}@${NPM_VERSION}" version --registry https://registry.npmjs.org > /dev/null 2>&1; then
@@ -1724,7 +1724,7 @@ jobs:
               fi
               printf '%s\n' "$publish_output" >&2
               if [[ "$publish_output" =~ E(401|403|404) ]]; then
-                echo "::error::${package_name}: npm publish denied. Check its Trusted Publisher (${GITHUB_REPOSITORY}, build.yml, no environment, npm publish allowed) and any configured NPM_TOKEN fallback."
+                echo "::error::${package_name}: npm publish denied. Check its Trusted Publisher (${GITHUB_REPOSITORY}, ci.yml, no environment, npm publish allowed) and any configured NPM_TOKEN fallback."
                 return 1
               fi
               if npm view "${package_name}@${NPM_VERSION}" version --registry https://registry.npmjs.org > /dev/null 2>&1; then

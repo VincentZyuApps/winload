@@ -1,8 +1,8 @@
 # Build & Release Workflow
 
-> **[📖 English](build.md)**
-> **[📖 简体中文(大陆)](build.zh-cn.md)**
-> **[📖 繁體中文(台灣)](build.zh-tw.md)**
+> **[📖 English](ci.md)**
+> **[📖 简体中文(大陆)](ci.zh-cn.md)**
+> **[📖 繁體中文(台灣)](ci.zh-tw.md)**
 
 ## 📋 Overview
 
@@ -27,6 +27,7 @@ The CI/CD pipeline is driven entirely by **bracketed commit tags**. Push to `mai
 > **Note:** `[publish-from-release]` publishes to Scoop, Homebrew, AUR, and npm from an existing GitHub Release without rebuilding. `[aur-publish]` only updates AUR; `[npm-publish]` only publishes to npmjs and GitHub Packages. `[build-publish]` runs the full build, Release, Scoop, Homebrew, AUR, and npm pipeline.
 
 > **Note:** Build-tagged pushes also verify `Cargo.lock` with `cargo metadata --locked`. If it is stale, the `Verify Cargo.lock` job refreshes it and opens or updates the `ci/refresh-cargo-lock` PR; it never pushes to `main`. Pull Requests only verify, never write.
+> **Drift loop:** a stale lockfile means red CI + an automatic refresh PR → merge the PR → the next release run is fully green.
 
 > **Note:** Pull Requests read their latest head commit. Only `[build-artifact]`, `[build-release]`, and `[build-publish]` trigger the build and Tests; PRs never release, publish, or run benchmarks.
 
@@ -338,7 +339,7 @@ A repository secret `AUR_SSH_KEY` must be set in **Settings → Secrets → Acti
    |-------------|-------|
    | Organization or user | `VincentZyuApps` (GitHub owner, not the npm scope or npm account) |
    | Repository | `winload` |
-   | Workflow filename | `build.yml` (filename only, including the extension) |
+   | Workflow filename | `ci.yml` (filename only, including the extension) |
    | Environment | Leave blank; the publishing jobs do not use a GitHub environment |
    | Allowed actions | Enable **`npm publish`** for direct publishing; staging alone is not enough. `npm dist-tag` is not required. |
 
@@ -357,7 +358,7 @@ A repository secret `AUR_SSH_KEY` must be set in **Settings → Secrets → Acti
        'winload-rust-bin'
    )
    foreach ($package in $packages) {
-       npm trust github $package --repo VincentZyuApps/winload --file build.yml --allow-publish --yes
+       npm trust github $package --repo VincentZyuApps/winload --file ci.yml --allow-publish --yes
        if ($LASTEXITCODE -ne 0) { throw "npm trust failed: $package" }
        Start-Sleep -Seconds 2
    }

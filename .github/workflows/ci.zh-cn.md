@@ -1,8 +1,8 @@
 # 构建与发布工作流
 
-> **[📖 English](build.md)**
-> **[📖 简体中文(大陆)](build.zh-cn.md)**
-> **[📖 繁體中文(台灣)](build.zh-tw.md)**
+> **[📖 English](ci.md)**
+> **[📖 简体中文(大陆)](ci.zh-cn.md)**
+> **[📖 繁體中文(台灣)](ci.zh-tw.md)**
 
 ## 📋 概述
 
@@ -27,6 +27,7 @@ CI/CD 流水线完全由 **commit 信息中的方括号标签** 驱动。推送�
 > **说明:** `[publish-from-release]` 从已有的 GitHub Release 发布到 Scoop、Homebrew、AUR 和 npm，不会重新构建。`[aur-publish]` 只更新 AUR；`[npm-publish]` 只发布到 npmjs 和 GitHub Packages。`[build-publish]` 会执行构建、Release、Scoop、Homebrew、AUR 和 npm 的完整流水线。
 
 > **说明：** 构建类标签的 push 还会用 `cargo metadata --locked` 校验 `Cargo.lock`。若锁文件过期，`Verify Cargo.lock` 任务会刷新它并创建或更新 `ci/refresh-cargo-lock` PR，绝不会直接 push 到 `main`；Pull Request 只做校验，绝不写回。
+> **漂移闭环：** 因此锁文件过期的完整流程是：CI 变红 + 自动刷新 PR → 合并 PR → 下次发布全绿。
 
 > **说明:** Pull Request 会读取最新 head commit。只有 `[build-artifact]`、`[build-release]` 与 `[build-publish]` 会触发构建和测试；PR 永远不会创建 Release、发布包或运行基准测试。
 
@@ -338,7 +339,7 @@ flowchart TB
    |------------|----|
    | Organization or user | `VincentZyuApps`（GitHub 仓库所有者，不是 npm scope 或账号名） |
    | Repository | `winload` |
-   | Workflow filename | `build.yml`（只填文件名，包含扩展名） |
+   | Workflow filename | `ci.yml`（只填文件名，包含扩展名） |
    | Environment | 留空；发布任务未使用 GitHub Environment |
    | Allowed actions | 开启 **`npm publish`** 直接发布；只允许 staging 不够。无需开启 `npm dist-tag`。 |
 
@@ -357,7 +358,7 @@ flowchart TB
        'winload-rust-bin'
    )
    foreach ($package in $packages) {
-       npm trust github $package --repo VincentZyuApps/winload --file build.yml --allow-publish --yes
+       npm trust github $package --repo VincentZyuApps/winload --file ci.yml --allow-publish --yes
        if ($LASTEXITCODE -ne 0) { throw "npm trust failed: $package" }
        Start-Sleep -Seconds 2
    }

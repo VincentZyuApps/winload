@@ -21,7 +21,8 @@
 - Python `pyproject.toml`、Rust `Cargo.toml`、`Cargo.lock` 和 Python 入口版本断言必须保持同一版本。
 - 版本升级后必须刷新 `Cargo.lock`，两种方式任选其一：本地运行 `cargo metadata --format-version 1 > /dev/null` 后执行 locked 检查；或推送带 `[build-artifact]` 的提交，由 `Verify Cargo.lock` 任务校验，锁文件过期时会创建/更新 `ci/refresh-cargo-lock` PR（不会直接写 `main`），合并后重新触发构建。
 - changelog 直接记录本地当前最新版本和实际日期；不要创建或保留版本级 `Unreleased` 条目。
-- 发布触发词和发布路由以 `.github/workflows/build.yml` 为准；修改工作流时同步三份 `build*.md`，保持语义、格式和总行数一致。
+- 发布触发词和发布路由以 `.github/workflows/ci.yml` 为准；修改工作流时同步三份 `ci*.md`，保持语义、格式和总行数一致。
+- 锁文件漂移的预期闭环：CI 变红 + 自动刷新 PR → 合并 PR → 发布全绿；不要为了“变绿”而绕过 `--locked`。
 
 ## 验证命令
 

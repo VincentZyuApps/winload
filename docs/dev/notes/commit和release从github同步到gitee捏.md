@@ -6,13 +6,13 @@
 > - Gitee：https://gitee.com/vincent-zyu/winload
 
 > [!NOTE]
-> 原来是单独的 `sync-to-gitee.yml` 工作流，现在已经合并到 `build.yml` 中捏 ✨
+> 原来是单独的 `sync-to-gitee.yml` 工作流，现在已经合并到 `ci.yml` 中捏 ✨
 
 ---
 
 ## 🤔 这个功能做了什么？
 
-同步逻辑已经集成在主工作流文件：[`.github/workflows/build.yml`](../../.github/workflows/build.yml)
+同步逻辑已经集成在主工作流文件：[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)
 
 ### 触发时机
 

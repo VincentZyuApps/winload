@@ -1908,8 +1908,8 @@ ls -lh target/x86_64-unknown-linux-musl/generate-rpm/*.rpm
 
 ## 🤖 GitHub Actions 自动化
 
-已有的 CI（`build.yml`）已支持 `build-publish` 触发 Scoop 自动更新。
-若要扩展自动化 DEB 构建和 AUR 推送，参见 `build.yml` 中的
+已有的 CI（`ci.yml`）已支持 `build-publish` 触发 Scoop 自动更新。
+若要扩展自动化 DEB 构建和 AUR 推送，参见 `ci.yml` 中的
 `publish-deb` 和 `publish-aur` job。
 
 > 📌 **CI 自动化计划**：

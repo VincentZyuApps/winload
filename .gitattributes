@@ -10,8 +10,8 @@
 # 📘 计入根目录英文项目说明：`readme.md`
 /readme.md linguist-language=Markdown linguist-detectable=true linguist-documentation=false
 
-# 🛠️ 计入英文构建与发布说明：`.github/workflows/build.md`
-.github/workflows/build.md linguist-language=Markdown linguist-detectable=true linguist-documentation=false
+# 🛠️ 计入英文构建与发布说明：`.github/workflows/ci.md`
+.github/workflows/ci.md linguist-language=Markdown linguist-detectable=true linguist-documentation=false
 
 # 🐧 计入 Linux 与 Android Netlink 说明：`docs/linux_android_netlink.md`
 docs/linux_android_netlink.md linguist-language=Markdown linguist-detectable=true linguist-documentation=false
