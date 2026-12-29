@@ -1,4 +1,4 @@
-// Draws traffic histories in classic, line, scatter, and bar styles with optional axes.
+// 🧩 Draws traffic histories in classic, line, scatter, and bar styles with optional axes.
 
 use std::collections::VecDeque;
 

@@ -1,4 +1,4 @@
-// Provides the complete Traditional Chinese localization catalog.
+// 📖 Provides the complete Traditional Chinese localization catalog.
 
 pub const LANGUAGE_NAME: &str = "繁體中文（台灣）";
 

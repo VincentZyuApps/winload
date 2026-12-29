@@ -24,12 +24,12 @@ class ReadmeTreeTestCase(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary_directory = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary_directory.name)
-        self.write_source("python/_build_info.py", "# Resolves Python build metadata.\n")
-        self.write_source("python/src/winload/main.py", "# Starts the Python application.\n")
-        self.write_source("python/src/winload/ui/panels.py", "# Draws Python panels.\n")
-        self.write_source("rust/_build_info.rs", "// Injects Rust build metadata.\n")
-        self.write_source("rust/src/main.rs", "// Starts the Rust application.\n")
-        self.write_source("rust/src/ui/panels.rs", "// Draws Rust panels.\n")
+        self.write_source("python/_build_info.py", "# 🧾 Resolves Python build metadata.\n")
+        self.write_source("python/src/winload/main.py", "# 🔌 Starts the Python application.\n")
+        self.write_source("python/src/winload/ui/panels.py", "# 🧩 Draws Python panels.\n")
+        self.write_source("rust/_build_info.rs", "// 🧾 Injects Rust build metadata.\n")
+        self.write_source("rust/src/main.rs", "// 🔌 Starts the Rust application.\n")
+        self.write_source("rust/src/ui/panels.rs", "// 🧩 Draws Rust panels.\n")
         for name in TREE_TOOL.README_FILES:
             self.write_readme(name)
 
@@ -90,9 +90,9 @@ class ReadmeTreeTestCase(unittest.TestCase):
             "├── src/\n"
             "│   └── winload/\n"
             "│       ├── ui/\n"
-            "│       │   └── panels.py // 1 lines | Draws Python panels.\n"
-            "│       └── main.py // 1 lines | Starts the Python application.\n"
-            "└── _build_info.py // 1 lines | Resolves Python build metadata.",
+            "│       │   └── panels.py // 1 lines | 🧩 Draws Python panels.\n"
+            "│       └── main.py // 1 lines | 🔌 Starts the Python application.\n"
+            "└── _build_info.py // 1 lines | 🧾 Resolves Python build metadata.",
             content,
         )
         self.assertIn("rust/", content)
@@ -136,7 +136,10 @@ class ReadmeTreeTestCase(unittest.TestCase):
         self.assertFalse(path_without_newline.read_bytes().endswith(b"\n"))
 
     def test_rejects_invalid_or_non_english_role_header(self) -> None:
-        cases = ("print('missing')\n", "# \n", "# 仅中文职责\n")
+        cases = (
+            "print('missing')\n", "# \n", "# 🔌 仅中文职责\n", "# 🔌\n",
+            "# Missing icon.\n", "# 🔌No space.\n", "# 🔌 🔌 Two icons.\n",
+        )
         for content in cases:
             with self.subTest(content=content):
                 self.write_source("python/src/winload/main.py", content)
@@ -145,20 +148,32 @@ class ReadmeTreeTestCase(unittest.TestCase):
                 self.assertIn("first-line role", stderr)
 
         self.write_source(
-            "python/src/winload/main.py", "# 🚦 Starts the Python application.\n"
+            "python/src/winload/main.py", "# ⌨️ Starts the Python application.\n"
         )
         code, _, stderr = self.invoke(dry_run=False)
         self.assertEqual(0, code, stderr)
 
+    def test_paired_modules_use_the_same_icon(self) -> None:
+        sources = TREE_TOOL.collect_sources(TREE_TOOL.PROJECT_ROOT, sys.stderr)
+        icons = {s.relative_path.as_posix(): s.role.split()[0] for s in sources}
+        for path, icon in icons.items():
+            if not path.startswith("python/"):
+                continue
+            peer = path.replace("python/src/winload/", "rust/src/").replace("python/", "rust/")
+            peer = peer.removesuffix(".py").replace("/__init__", "/mod") + ".rs"
+            if peer in icons:
+                with self.subTest(python=path, rust=peer):
+                    self.assertEqual(icon, icons[peer])
+
     def test_warns_over_666_lines_and_rejects_over_777_lines(self) -> None:
-        warning_source = "# Starts the Python application.\n" + "pass\n" * 666
+        warning_source = "# 🔌 Starts the Python application.\n" + "pass\n" * 666
         self.write_source("python/src/winload/main.py", warning_source)
         code, _, stderr = self.invoke(dry_run=False)
         self.assertEqual(0, code, stderr)
         self.assertIn("warning:", stderr)
         self.assertIn("667 lines", stderr)
 
-        invalid_source = "# Starts the Python application.\n" + "pass\n" * 777
+        invalid_source = "# 🔌 Starts the Python application.\n" + "pass\n" * 777
         self.write_source("python/src/winload/main.py", invalid_source)
         code, _, stderr = self.invoke(dry_run=True)
         self.assertEqual(2, code)

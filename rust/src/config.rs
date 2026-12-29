@@ -1,4 +1,4 @@
-// Defines validated, strongly typed runtime configuration shared by the Rust modules.
+// ⚙️ Defines validated, strongly typed runtime configuration shared by the Rust modules.
 
 use ratatui::style::Color;
 

@@ -1,4 +1,4 @@
-// Draws the F3 runtime diagnostics overlay.
+// 🐞 Draws the F3 runtime diagnostics overlay.
 
 use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},

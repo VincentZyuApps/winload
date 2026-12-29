@@ -1,4 +1,4 @@
-// Prints build, platform, and network-interface diagnostics outside the TUI.
+// 🩺 Prints build, platform, and network-interface diagnostics outside the TUI.
 
 use crate::collector::Collector;
 

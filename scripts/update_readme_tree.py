@@ -30,6 +30,8 @@ GENERATED_NOTICE = (
 )
 WARNING_LINES = 666
 MAX_LINES = 777
+# Source-tree labels use one pictograph, optionally with an emoji presentation selector.
+ROLE_ICON = re.compile(r"[⌨▶\u2600-\u27bf\U0001f300-\U0001faff]\ufe0f?")
 
 
 class ValidationError(Exception):
@@ -149,7 +151,12 @@ def parse_source(path: Path, prefix: str, project_root: Path) -> SourceFile:
         )
 
     role = lines[0][len(prefix) :].strip()
-    if not role or re.search(r"[A-Za-z]", role) is None:
+    icon, _, description = role.partition(" ")
+    if not ROLE_ICON.fullmatch(icon):
+        raise ValidationError(
+            f"{display_path}: first-line role must start with one emoji and a space"
+        )
+    if re.match(r"[A-Za-z]", description) is None:
         raise ValidationError(
             f"{display_path}: first-line role must contain a non-empty English description"
         )

@@ -1,4 +1,4 @@
-// Provides the complete English localization catalog.
+// 📖 Provides the complete English localization catalog.
 
 pub const LANGUAGE_NAME: &str = "English (United States)";
 

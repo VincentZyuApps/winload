@@ -1,4 +1,4 @@
-// Parses localized command-line arguments and produces a validated RunConfig.
+// ⌨️ Parses localized command-line arguments and produces a validated RunConfig.
 
 use clap::{parser::ValueSource, ArgMatches, CommandFactory, FromArgMatches, Parser};
 use ratatui::style::Color;

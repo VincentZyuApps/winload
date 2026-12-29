@@ -1,4 +1,4 @@
-// Coordinates the ratatui layout, header, help bar, panels, and debug overlay.
+// 🖥️ Coordinates the ratatui layout, header, help bar, panels, and debug overlay.
 
 mod debug;
 mod panels;

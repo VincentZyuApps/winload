@@ -1,4 +1,4 @@
-# Manages the curses lifecycle, input mapping, refresh cadence, and UI rendering loop.
+# 🔄 Manages the curses lifecycle, input mapping, refresh cadence, and UI rendering loop.
 """Interactive terminal runtime for the Python implementation."""
 
 import time

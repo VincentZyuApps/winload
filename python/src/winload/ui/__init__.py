@@ -1,4 +1,4 @@
-# Coordinates curses layout, colors, application state, and public UI access.
+# 🖥️ Coordinates curses layout, colors, application state, and public UI access.
 """Curses user interface for the Python implementation."""
 
 import curses

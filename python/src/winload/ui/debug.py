@@ -1,4 +1,4 @@
-# Draws the interactive F3 diagnostics overlay.
+# 🐞 Draws the interactive F3 diagnostics overlay.
 """Debug overlay rendering methods for the main curses UI."""
 
 import curses

@@ -1,4 +1,4 @@
-// Emits sanitized window/tab titles through crossterm on every platform.
+// 🏷️ Emits sanitized window/tab titles through crossterm on every platform.
 //! Terminal title support: render, sanitize, throttle, and restore.
 
 use std::io::{self, IsTerminal, Write};

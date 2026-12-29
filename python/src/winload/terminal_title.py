@@ -1,4 +1,4 @@
-# Updates the terminal window/tab title with sanitized, platform-specific output.
+# 🏷️ Updates the terminal window/tab title with sanitized, platform-specific output.
 """Cross-platform terminal title support for winload."""
 
 import os

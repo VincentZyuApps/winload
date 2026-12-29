@@ -1,4 +1,4 @@
-# Stores the English localization catalog.
+# 📖 Stores the English localization catalog.
 
 STRINGS = {
     # ── CLI help ──

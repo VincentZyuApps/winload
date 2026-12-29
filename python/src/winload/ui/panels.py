@@ -1,4 +1,4 @@
-# Draws classic traffic graphs and formatted statistics panels.
+# 🧩 Draws classic traffic graphs and formatted statistics panels.
 """Reusable curses panel rendering methods for the main UI."""
 
 import curses

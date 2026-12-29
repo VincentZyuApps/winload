@@ -1,4 +1,4 @@
-# Wires the Python CLI to diagnostics or the interactive terminal runtime.
+# 🔌 Wires the Python CLI to diagnostics or the interactive terminal runtime.
 """winload Python command entry point."""
 
 import sys

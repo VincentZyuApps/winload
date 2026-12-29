@@ -44,7 +44,7 @@ https://github.com/rolandriegel/nload
 
 ## ✨ 주요 기능
 - **두 가지 구현 방식 제공**
-	- **Rust 버전**: 빠르고 메모리 안전하며, 단일 정적 바이너리로 제공되어 일상적인 모니터링에 최적화되어 있습니다.
+	- **Rust 버전**은 빠르고 메모리 안전한 단일 실행 파일로 일상적인 모니터링에 적합합니다.
 	- **Python 버전**: 구조가 단순하여 프로토타이핑이나 기능 확장, 통합이 용이합니다.
 - **교차 플랫폼 지원**: Windows, Linux, macOS (x64 및 ARM64)를 모두 지원합니다.
 - **실시간 시각화**: 실시간으로 유입(Incoming) 및 유출(Outgoing) 트래픽 그래프와 처리량 통계를 보여줍니다.
@@ -106,7 +106,7 @@ npm install -g @vincentzyuapps/winload --registry https://npm.pkg.github.com
 npx @vincentzyuapps/winload
 ```
 
-> 4가지 사전 컴파일된 바이너리 포함: x86_64 & ARM64, Windows·Linux·macOS 대응.
+> npm은 Windows, Linux, macOS의 x86_64 및 ARM64용으로 미리 컴파일된 바이너리 6개를 제공합니다.
 
 ### Cargo (소스 코드 빌드)
 ```bash
@@ -133,7 +133,7 @@ where win-nload # CMD
 > scoop install windows-terminal-preview
 > wtp
 > ```
-> 💡 **모든 빌드는 Windows 10+가 필요합니다**（Rust 1.77+에서 Windows 7/8 지원이 중단되었습니다）。Scoop은 **x86_64** 및 **ARM64**용 **MSVC + Npcap** 빌드만 제공합니다.
+> 💡 **모든 빌드에는 Windows 10 이상이 필요합니다** (Rust 1.77부터 Windows 7/8 지원 종료). Scoop과 npm은 기본적으로 **x86_64** 및 **ARM64**용 **MSVC + Npcap** 빌드를 제공합니다. `wpcap.dll`은 `--npcap`을 사용할 때까지 로드를 미뤄 시작 오류를 줄입니다. 루프백 캡처에는 Npcap 설치가 필요합니다.
 
 ### Arch Linux (AUR):
 ```bash
@@ -243,7 +243,7 @@ Rust 버전은 `C`, `PageUp`, `PageDown`을 포함한 Python 버전의 모든 �
 | `--out-color <HEX>` | 송신 그래프 색상, 16진수 RGB (예: `0xffaf00`) | Gold |
 | `--max-mode <MODE>` | Y축 스케일링 모드: `smart`, `legacy`, `fixed` | `smart` |
 | `--max-half-life <SECS>` | smart 모드 지수 감쇠 반감기 | `10` |
-| `--max-y-value <VALUE>` | fixed 모드 Y축 상한 (예: `10M`, `1G`, `500K`) | — |
+| `--max-y-value <VALUE>` | `--max-mode fixed` 모드 Y축 상한 (예: `10M`, `1G`, `500K`) | — |
 | `-n`, `--no-graph` | 그래프를 숨기고 통계만 표시 | 비활성 |
 | `--hide-separator` | 구분선(등호 행) 숨기기 | 비활성 |
 | `--no-color` | 모든 TUI 색상 비활성화 (흑백 모드) | 비활성 |
@@ -357,7 +357,7 @@ winload --term-title off    # 터미널 제목을 전혀 수정하지 않음
 
 | 패키지 | 버전 | 설명 |
 |:---|:---|:---|
-| [![Rust](https://img.shields.io/badge/Rust-1.93.0-CE422B?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org/) | 1.93.0 | 프로그래밍 언어 |
+| [![Rust](https://img.shields.io/badge/Rust-1.99.1-CE422B?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org/) | 1.99.1 | CI 도구 모음 |
 | [![ratatui](https://img.shields.io/badge/ratatui-0.29-000000?style=flat-square&logo=rust&logoColor=white)](https://github.com/ratatui-org/ratatui) | 0.29 | 터미널 UI 프레임워크 |
 | [![crossterm](https://img.shields.io/badge/crossterm-0.28-000000?style=flat-square&logo=rust&logoColor=white)](https://github.com/crossterm-rs/crossterm) | 0.28 | 크로스 플랫폼 터미널 라이브러리 |
 | [![sysinfo](https://img.shields.io/badge/sysinfo-0.32-000000?style=flat-square&logo=rust&logoColor=white)](https://github.com/GuillaumeGomez/sysinfo) | 0.32 | 시스템 정보 라이브러리 |
@@ -376,54 +376,54 @@ python/
 ├── src/
 │   └── winload/
 │       ├── i18n/
-│       │   ├── __init__.py // 32 lines | Selects the active language and exposes stable translation helpers.
-│       │   ├── en_us.py // 163 lines | Stores the English localization catalog.
-│       │   ├── zh_cn.py // 163 lines | Stores the Simplified Chinese localization catalog.
-│       │   └── zh_tw.py // 163 lines | Stores the Traditional Chinese localization catalog.
+│       │   ├── __init__.py // 32 lines | 🌐 Selects the active language and exposes stable translation helpers.
+│       │   ├── en_us.py // 163 lines | 📖 Stores the English localization catalog.
+│       │   ├── zh_cn.py // 163 lines | 📖 Stores the Simplified Chinese localization catalog.
+│       │   └── zh_tw.py // 163 lines | 📖 Stores the Traditional Chinese localization catalog.
 │       ├── ui/
-│       │   ├── __init__.py // 286 lines | Coordinates curses layout, colors, application state, and public UI access.
-│       │   ├── debug.py // 140 lines | Draws the interactive F3 diagnostics overlay.
-│       │   └── panels.py // 237 lines | Draws classic traffic graphs and formatted statistics panels.
+│       │   ├── __init__.py // 286 lines | 🖥️ Coordinates curses layout, colors, application state, and public UI access.
+│       │   ├── debug.py // 140 lines | 🐞 Draws the interactive F3 diagnostics overlay.
+│       │   └── panels.py // 237 lines | 🧩 Draws classic traffic graphs and formatted statistics panels.
 │       ├── __init__.py // 2 lines | 📦 Marks the Python package and exposes package-level metadata.
 │       ├── __main__.py // 6 lines | ▶️ Runs the Python CLI entry point when invoked with python -m winload.
-│       ├── app.py // 143 lines | Owns mutable application state, traffic updates, and device navigation.
-│       ├── cli.py // 224 lines | Builds, localizes, parses, and validates the Python command-line interface.
+│       ├── app.py // 143 lines | 🚀 Owns mutable application state, traffic updates, and device navigation.
+│       ├── cli.py // 224 lines | ⌨️ Builds, localizes, parses, and validates the Python command-line interface.
 │       ├── collector.py // 121 lines | 📡 Collects network interface counters with psutil or the optional Netlink backend.
-│       ├── config.py // 80 lines | Defines immutable, strongly typed runtime configuration for the Python application.
-│       ├── diagnostics.py // 163 lines | Reports version, build, system, and network-interface diagnostic information.
+│       ├── config.py // 80 lines | ⚙️ Defines immutable, strongly typed runtime configuration for the Python application.
+│       ├── diagnostics.py // 163 lines | 🩺 Reports version, build, system, and network-interface diagnostic information.
 │       ├── emoji.py // 48 lines | ✨ Decorates CLI-facing labels with optional emoji icons.
 │       ├── graph.py // 108 lines | 📊 Renders incoming and outgoing traffic graphs for terminal display.
-│       ├── main.py // 46 lines | Wires the Python CLI to diagnostics or the interactive terminal runtime.
+│       ├── main.py // 46 lines | 🔌 Wires the Python CLI to diagnostics or the interactive terminal runtime.
 │       ├── netlink.py // 120 lines | 🔗 Reads Linux and Android network counters directly through RTNETLINK.
-│       ├── runtime.py // 72 lines | Manages the curses lifecycle, input mapping, refresh cadence, and UI rendering loop.
+│       ├── runtime.py // 72 lines | 🔄 Manages the curses lifecycle, input mapping, refresh cadence, and UI rendering loop.
 │       ├── stats.py // 208 lines | 📈 Calculates rolling traffic rates, totals, and adaptive graph scale values.
-│       └── terminal_title.py // 162 lines | Updates the terminal window/tab title with sanitized, platform-specific output.
+│       └── terminal_title.py // 162 lines | 🏷️ Updates the terminal window/tab title with sanitized, platform-specific output.
 └── _build_info.py // 73 lines | 🧾 Resolves source or packaged Git metadata for Python version output.
 
 rust/
 ├── src/
 │   ├── i18n/
-│   │   ├── en_us.rs // 132 lines | Provides the complete English localization catalog.
+│   │   ├── en_us.rs // 132 lines | 📖 Provides the complete English localization catalog.
 │   │   ├── mod.rs // 54 lines | 🌐 Provides localized UI, help, and debug strings for supported languages.
-│   │   ├── zh_cn.rs // 132 lines | Provides the complete Simplified Chinese localization catalog.
-│   │   └── zh_tw.rs // 132 lines | Provides the complete Traditional Chinese localization catalog.
+│   │   ├── zh_cn.rs // 132 lines | 📖 Provides the complete Simplified Chinese localization catalog.
+│   │   └── zh_tw.rs // 132 lines | 📖 Provides the complete Traditional Chinese localization catalog.
 │   ├── ui/
-│   │   ├── debug.rs // 171 lines | Draws the F3 runtime diagnostics overlay.
-│   │   ├── mod.rs // 293 lines | Coordinates the ratatui layout, header, help bar, panels, and debug overlay.
-│   │   └── panels.rs // 489 lines | Draws traffic histories in classic, line, scatter, and bar styles with optional axes.
-│   ├── app.rs // 196 lines | Owns mutable application state, traffic collection, and device navigation.
-│   ├── cli.rs // 438 lines | Parses localized command-line arguments and produces a validated RunConfig.
+│   │   ├── debug.rs // 171 lines | 🐞 Draws the F3 runtime diagnostics overlay.
+│   │   ├── mod.rs // 293 lines | 🖥️ Coordinates the ratatui layout, header, help bar, panels, and debug overlay.
+│   │   └── panels.rs // 489 lines | 🧩 Draws traffic histories in classic, line, scatter, and bar styles with optional axes.
+│   ├── app.rs // 196 lines | 🚀 Owns mutable application state, traffic collection, and device navigation.
+│   ├── cli.rs // 438 lines | ⌨️ Parses localized command-line arguments and produces a validated RunConfig.
 │   ├── collector.rs // 238 lines | 📡 Collects network interface counters and prepares traffic snapshots for the TUI.
-│   ├── config.rs // 203 lines | Defines validated, strongly typed runtime configuration shared by the Rust modules.
-│   ├── diagnostics.rs // 45 lines | Prints build, platform, and network-interface diagnostics outside the TUI.
+│   ├── config.rs // 203 lines | ⚙️ Defines validated, strongly typed runtime configuration shared by the Rust modules.
+│   ├── diagnostics.rs // 45 lines | 🩺 Prints build, platform, and network-interface diagnostics outside the TUI.
 │   ├── emoji.rs // 50 lines | ✨ Decorates CLI-facing labels with optional emoji icons.
 │   ├── graph.rs // 279 lines | 📊 Renders incoming and outgoing traffic graphs for terminal display.
 │   ├── loopback.rs // 265 lines | 🪟 Captures and counts Windows loopback traffic through Npcap when enabled.
-│   ├── main.rs // 43 lines | Boots the Rust application and dispatches CLI actions to focused modules.
+│   ├── main.rs // 43 lines | 🔌 Boots the Rust application and dispatches CLI actions to focused modules.
 │   ├── netlink.rs // 231 lines | 🔗 Reads Linux and Android network counters directly through RTNETLINK.
-│   ├── runtime.rs // 158 lines | Runs the terminal lifecycle, refresh loop, and semantic keyboard controls.
+│   ├── runtime.rs // 158 lines | 🔄 Runs the terminal lifecycle, refresh loop, and semantic keyboard controls.
 │   ├── stats.rs // 244 lines | 📈 Calculates rolling traffic rates, totals, and adaptive graph scale values.
-│   └── terminal_title.rs // 240 lines | Emits sanitized window/tab titles through crossterm on every platform.
+│   └── terminal_title.rs // 240 lines | 🏷️ Emits sanitized window/tab titles through crossterm on every platform.
 └── _build_info.rs // 51 lines | 🧾 Injects Git metadata and configures platform-specific linker behavior.
 ```
 <!-- winload-source-tree:end -->

@@ -1,4 +1,4 @@
-# Reports version, build, system, and network-interface diagnostic information.
+# 🩺 Reports version, build, system, and network-interface diagnostic information.
 """Non-interactive diagnostic and version helpers."""
 
 import importlib.util

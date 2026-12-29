@@ -1,4 +1,4 @@
-# Selects the active language and exposes stable translation helpers.
+# 🌐 Selects the active language and exposes stable translation helpers.
 """Internationalization support for all bundled language catalogs."""
 
 from typing import Dict

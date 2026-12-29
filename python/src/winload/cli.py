@@ -1,4 +1,4 @@
-# Builds, localizes, parses, and validates the Python command-line interface.
+# ⌨️ Builds, localizes, parses, and validates the Python command-line interface.
 """Command-line parsing that produces a validated :class:`RunConfig`."""
 
 import argparse

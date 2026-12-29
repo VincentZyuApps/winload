@@ -1,4 +1,4 @@
-// Provides the complete Simplified Chinese localization catalog.
+// 📖 Provides the complete Simplified Chinese localization catalog.
 
 pub const LANGUAGE_NAME: &str = "简体中文（大陆）";
 

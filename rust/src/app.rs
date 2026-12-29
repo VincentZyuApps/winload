@@ -1,4 +1,4 @@
-// Owns mutable application state, traffic collection, and device navigation.
+// 🚀 Owns mutable application state, traffic collection, and device navigation.
 
 use crate::collector::{Collector, DeviceInfo};
 use crate::config::{BarStyle, GraphStyle, MaxMode, RunConfig, TitleAlign, Unit, XAxis, YAxis};

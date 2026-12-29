@@ -1,4 +1,4 @@
-# Defines immutable, strongly typed runtime configuration for the Python application.
+# ⚙️ Defines immutable, strongly typed runtime configuration for the Python application.
 """Normalized configuration shared by the CLI, app, runtime, and UI layers."""
 
 from dataclasses import dataclass

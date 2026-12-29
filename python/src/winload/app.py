@@ -1,4 +1,4 @@
-# Owns mutable application state, traffic updates, and device navigation.
+# 🚀 Owns mutable application state, traffic updates, and device navigation.
 """UI-independent application state for winload."""
 
 from dataclasses import dataclass

@@ -1,4 +1,4 @@
-# Stores the Traditional Chinese localization catalog.
+# 📖 Stores the Traditional Chinese localization catalog.
 
 STRINGS = {
     # ── CLI help ──

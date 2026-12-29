@@ -1,4 +1,4 @@
-// Boots the Rust application and dispatches CLI actions to focused modules.
+// 🔌 Boots the Rust application and dispatches CLI actions to focused modules.
 
 mod app;
 mod cli;

@@ -1,4 +1,4 @@
-// Runs the terminal lifecycle, refresh loop, and semantic keyboard controls.
+// 🔄 Runs the terminal lifecycle, refresh loop, and semantic keyboard controls.
 
 use std::io;
 use std::time::{Duration, Instant};
