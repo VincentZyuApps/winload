@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+env:
+  RUST_VERSION: "1.99.1"
+
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('push-{0}', github.ref_name) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -201,7 +204,9 @@ jobs:
           python3 -m unittest discover -s test/readme
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30 # stable
+        uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
 
       - name: Verify Cargo.lock
         working-directory: rust
@@ -229,7 +234,9 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30 # stable
+        uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
 
       - name: Verify Cargo.lock
         id: verify
@@ -425,8 +432,9 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30 # stable
+        uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30
         with:
+          toolchain: ${{ env.RUST_VERSION }}
           targets: ${{ matrix.target }}
 
       - name: Cache cargo
@@ -556,6 +564,33 @@ jobs:
             file target/${{ matrix.target }}/release/${{ matrix.binary }}
             ldd target/${{ matrix.target }}/release/${{ matrix.binary }} 2>&1 || echo "✅ Statically linked (no dynamic dependencies)"
           fi
+
+      - name: Check Windows imports and x64 startup
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: rust
+        env:
+          EXPECTED_VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          $exe = (Resolve-Path 'target/${{ matrix.target }}/release/${{ matrix.binary }}').Path
+          $imports = (& llvm-readobj.exe --coff-imports $exe) -join "`n"
+          if ($LASTEXITCODE -ne 0 -or $imports -notmatch '(?m)^\s*Name:\s+kernel32\.dll\s*$') {
+            throw "Could not verify the PE import table of $exe"
+          }
+          # A direct vertdll.dll import can abort startup before main on Windows Server 2022.
+          if ($imports -match '(?m)^\s*Name:\s+vertdll\.dll\s*$') {
+            throw "Unexpected vertdll.dll import in $exe"
+          }
+
+          # The x64 runner cannot execute the cross-compiled ARM64 binary.
+          if ('${{ matrix.target }}' -eq 'x86_64-pc-windows-msvc') {
+            $version = $env:EXPECTED_VERSION.TrimStart('v')
+            $output = (& $exe --version) -join "`n"
+            if ($LASTEXITCODE -ne 0 -or !$output.Contains("winload $version (Rust edition)")) {
+              throw "winload --version failed (exit $LASTEXITCODE, expected $version). Output: $output"
+            }
+            Write-Host $output
+          }
 
       # Linux targets: 额外构建 DEB + RPM 包 (排除 Android, 排除 i686, 排除 musl 下载失败的情况)
       - name: Build DEB & RPM packages
@@ -1905,7 +1940,9 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30 # stable
+        uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
 
       - name: Prepare README for crates.io
         run: |

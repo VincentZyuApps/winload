@@ -121,12 +121,15 @@ git commit -m "feat: add dark mode support"
 
 ## 🏗️ Build Targets (Rust)
 
+CI pins Rust `1.99.1` in `RUST_VERSION` for tests, lockfile checks, builds and crates.io publishing.
+All four Windows builds are checked for `vertdll.dll` imports. Both x64 builds must also exit successfully with the expected `--version` output. The x64 runner only inspects ARM64 binaries.
+
 | Platform | Architecture | Target | Notes |
 |----------|:---:|--------|-------|
-| Windows | x64 (MSVC, npcap) | `x86_64-pc-windows-msvc` | With Npcap capture support, built natively with MSVC, Windows 7+ |
-| Windows | x64 (MSVC, no-npcap) | `x86_64-pc-windows-msvc` | Standalone without Npcap (`--no-default-features`), MSVC, Windows 7+ |
-| Windows | ARM64 (MSVC, npcap) | `aarch64-pc-windows-msvc` | With Npcap capture, cross-compiled with MSVC, Windows 7+ (Snapdragon X/ Surface Pro X) |
-| Windows | ARM64 (MSVC, no-npcap) | `aarch64-pc-windows-msvc` | Standalone without Npcap (`--no-default-features`), MSVC, Windows 7+ |
+| Windows | x64 (MSVC, npcap) | `x86_64-pc-windows-msvc` | With Npcap capture support, built natively with MSVC, Windows 10+ |
+| Windows | x64 (MSVC, no-npcap) | `x86_64-pc-windows-msvc` | Standalone without Npcap (`--no-default-features`), MSVC, Windows 10+ |
+| Windows | ARM64 (MSVC, npcap) | `aarch64-pc-windows-msvc` | With Npcap capture, cross-compiled with MSVC, Windows 10+ (Snapdragon X/ Surface Pro X) |
+| Windows | ARM64 (MSVC, no-npcap) | `aarch64-pc-windows-msvc` | Standalone without Npcap (`--no-default-features`), MSVC, Windows 10+ |
 | Linux | x64 | `x86_64-unknown-linux-musl` | Built on Ubuntu runner with musl static linking, mainly for all x64 Linux distros (most cloud servers) |
 | Linux | ARM64 | `aarch64-unknown-linux-gnu` | Cross-compiled on ubuntu-22.04 with gcc-aarch64, mainly for ARM64 servers / SBCs (RPi etc.) |
 | macOS | x64 | `x86_64-apple-darwin` | Built on Apple Silicon runner via Rosetta, mainly for Intel Macs (2020 and earlier) |
@@ -387,7 +390,7 @@ A repository secret `PYPI_TOKEN` must be set in **Settings → Secrets → Actio
 
 The `[crates-publish]` keyword triggers publishing the Rust crate to [crates.io](https://crates.io/crates/winload):
 
-1. Installs Rust stable toolchain
+1. Installs the Rust toolchain pinned by `RUST_VERSION`
 2. Runs `cargo publish --locked --allow-dirty` to publish to crates.io
 3. Users can install via `cargo install winload`
 

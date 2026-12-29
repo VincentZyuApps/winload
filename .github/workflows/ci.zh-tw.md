@@ -121,12 +121,15 @@ git commit -m "feat: add dark mode support"
 
 ## 🏗️ 建置目標 (Rust)
 
+CI 透過 `RUST_VERSION` 將測試、鎖定檔驗證、建置和 crates.io 發佈所用的 Rust 固定為 `1.99.1`。
+四個 Windows 建置均檢查是否匯入 `vertdll.dll`。兩個 x64 版本還必須執行 `--version`、正常結束並輸出預期版本號。x64 執行器只對 ARM64 產物做靜態檢查。
+
 | 平台 | 架構 | Target | 說明 |
 |------|:---:|--------|------|
-| Windows | x64 (MSVC, npcap) | `x86_64-pc-windows-msvc` | 含 Npcap 抓包支援，原生 MSVC 編譯，Windows 7+ |
-| Windows | x64 (MSVC, no-npcap) | `x86_64-pc-windows-msvc` | 無 Npcap 獨立二進位 (`--no-default-features`)，MSVC，Windows 7+ |
-| Windows | ARM64 (MSVC, npcap) | `aarch64-pc-windows-msvc` | 含 Npcap 抓包，MSVC 交叉編譯，Windows 7+（驍龍 X / Surface Pro X） |
-| Windows | ARM64 (MSVC, no-npcap) | `aarch64-pc-windows-msvc` | 無 Npcap 獨立二進位 (`--no-default-features`)，MSVC，Windows 7+ |
+| Windows | x64 (MSVC, npcap) | `x86_64-pc-windows-msvc` | 含 Npcap 抓包支援，原生 MSVC 編譯，Windows 10+ |
+| Windows | x64 (MSVC, no-npcap) | `x86_64-pc-windows-msvc` | 無 Npcap 獨立二進位 (`--no-default-features`)，MSVC，Windows 10+ |
+| Windows | ARM64 (MSVC, npcap) | `aarch64-pc-windows-msvc` | 含 Npcap 抓包，MSVC 交叉編譯，Windows 10+（驍龍 X / Surface Pro X） |
+| Windows | ARM64 (MSVC, no-npcap) | `aarch64-pc-windows-msvc` | 無 Npcap 獨立二進位 (`--no-default-features`)，MSVC，Windows 10+ |
 | Linux | x64 | `x86_64-unknown-linux-musl` | 在 Ubuntu runner 上用 musl 靜態連結編譯，主要用於所有 x64 Linux 發行版（大部分雲端伺服器） |
 | Linux | ARM64 | `aarch64-unknown-linux-gnu` | 在 ubuntu-22.04 上用 gcc-aarch64 交叉編譯，主要用於 ARM64 伺服器 / 單板機（樹莓派等） |
 | macOS | x64 | `x86_64-apple-darwin` | 在 Apple Silicon runner 上透過 Rosetta 編譯，主要用於 Intel Mac（2020 年及更早的舊款 Mac） |
@@ -387,7 +390,7 @@ flowchart TB
 
 `[crates-publish]` 關鍵字會觸發將 Rust 套件發佈至 [crates.io](https://crates.io/crates/winload)：
 
-1. 安裝 Rust stable 工具鏈
+1. 安裝 `RUST_VERSION` 指定的 Rust 工具鏈
 2. 執行 `cargo publish --locked --allow-dirty` 發佈至 crates.io
 3. 使用者可以透過 `cargo install winload` 安裝
 
