@@ -17,6 +17,8 @@ The project ships two implementations:
 
 ## Version Index 🧭
 
+- [v0.2.5-rc.2](#v025-rc2---2026-12-30-) 🚀
+- [v0.2.5-rc.1](#v025-rc1---2026-12-11-) 🚀
 - [v0.2.5-beta.3](#v025-beta3---2026-12-11-) 🧪
 - [v0.2.4-beta.2](#v024-beta2---2026-12-10-) 🧪
 - [v0.2.4-beta.1](#v024-beta1---2026-12-09-) 🧪
@@ -48,6 +50,23 @@ The project ships two implementations:
 - [v0.1.1-beta.1](#v011-beta1---2026-02-10-) 🛠️
 - [v0.1.0](#v010---2026-02-09-) 🌱
 - [Initial Development](#initial-development---2026-02-08-to-2026-02-09-) 🧪
+
+## [v0.2.5-rc.2] - 2026-12-30 🚀
+
+### Release Focus 🎯
+
+- 🪟 Removes the direct `vertdll.dll` dependency that could cause the Windows executable to exit silently on Windows Server 2022, even with `--version`.
+- 🦀 Pins the CI toolchain to Rust `1.99.1` and preserves the third-party crate versions from RC1 in `Cargo.lock`.
+- 🧪 Checks all four Windows binaries for `vertdll.dll` imports and runs `--version` on both x64 variants to verify the exit code and version output.
+- 📚 Aligns the six root READMEs and checks that matching Python and Rust modules use the same icon in the generated source trees.
+
+## [v0.2.5-rc.1] - 2026-12-11 🚀
+
+### Release Focus 🎯
+
+- 🏷️ Ships terminal title controls in both editions with `--term-title dynamic`, `static`, and `off`.
+- 🔒 Checks `Cargo.lock` before Rust tests and opens a pull request to refresh an outdated lockfile on build requests.
+- 📦 Renames the build-only CI trigger to `[build-artifact]`.
 
 ## [v0.2.5-beta.3] - 2026-12-11 🧪
 
